@@ -1,0 +1,19 @@
+# Local operating-system files
+.DS_Store
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Frontend dependencies and generated test/build output
+node_modules/
+frontend/test-results/
+frontend/dist/
+
+# Local secrets and user-provided resume files
+.env
+.env.*
+!.env.example
+resume.pdf
