@@ -1,3 +1,4 @@
+import { AppearancePicker } from "./AppearancePicker";
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useResumeContext } from "../../contexts/ResumeContext";
@@ -37,6 +38,7 @@ export const Topbar = () => {
         </span>
       </div>
       <div className="topbar-actions flex flex-wrap items-center gap-2">
+        <AppearancePicker />
         <button
           className="btn-secondary px-3 py-2 text-xs sm:text-sm"
           aria-label="Change resume / target"

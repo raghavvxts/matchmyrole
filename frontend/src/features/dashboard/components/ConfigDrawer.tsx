@@ -1,14 +1,10 @@
 import { useDialog } from "../../../hooks/use-dialog";
-import { cancelRequests } from "../../../services/api/request";
 import React, { useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   X,
   Upload,
   FileText,
-  CheckCircle2,
-  Sparkles,
-  ArrowRight,
   AlertCircle,
 } from "lucide-react";
 import { useResumeContext } from "../../../contexts/ResumeContext";
@@ -26,6 +22,7 @@ import {
 import { AnalysisResult } from "../../../types";
 
 export const ConfigDrawer = () => {
+  const reduceMotion = useReducedMotion();
   const {
     showConfigDrawer,
     setShowConfigDrawer,
@@ -48,6 +45,7 @@ export const ConfigDrawer = () => {
     error,
     setError,
     setResult,
+    parsedResume,
     setParsedResume,
     setParsedTextForModal,
     setSkillsData,
@@ -67,6 +65,8 @@ export const ConfigDrawer = () => {
   });
   const currentVersion = useRef(sessionVersion);
   currentVersion.current = sessionVersion;
+  const activeDraft = useRef(parsedResume);
+  activeDraft.current = parsedResume;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const jdRef = useRef<HTMLTextAreaElement>(null);
   const [dragOver, setDragOver] = React.useState(false);
@@ -78,7 +78,7 @@ export const ConfigDrawer = () => {
   };
 
   const handleFile = (f: File) => {
-    if (f.type !== "application/pdf") {
+    if (f.type !== "application/pdf" && (f.type || !/\.pdf$/i.test(f.name))) {
       setError("Only PDF files are accepted.");
       return;
     }
@@ -171,7 +171,7 @@ export const ConfigDrawer = () => {
       setLoading(false);
       setShowConfigDrawer(false);
       void parsed.then(({ data, error }) => {
-        if (currentVersion.current !== version) return;
+        if (currentVersion.current !== version || activeDraft.current) return;
         if (error) {
           setError(
             error instanceof Error
@@ -203,7 +203,7 @@ export const ConfigDrawer = () => {
           className="fixed inset-0 z-50 flex justify-end"
         >
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={reduceMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
@@ -212,15 +212,11 @@ export const ConfigDrawer = () => {
           />
 
           <motion.div
-            initial={{ x: "100%", opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{
-              x: "100%",
-              opacity: 0,
-              transition: { duration: 0.25, ease: "easeInOut" },
-            }}
-            transition={{ type: "spring", stiffness: 350, damping: 30 }}
-            className="relative z-10 w-full max-w-[480px] h-full flex flex-col shadow-[-20px_0_60px_rgba(0,0,0,0.4)] bg-black/50 border-l border-white/5 backdrop-blur-[60px]"
+            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.2 }}
+            className="scan-page"
+
           >
             {loading && showConfigDrawer ? (
               <div className="flex-1 flex items-center justify-center">
@@ -229,7 +225,7 @@ export const ConfigDrawer = () => {
                   <button
                     className="btn-secondary px-6 py-3"
                     onClick={() => {
-                      cancelRequests();
+                      currentVersion.current = startSession();
                       setLoading(false);
                       setUploadStatus("idle");
                     }}
@@ -240,17 +236,8 @@ export const ConfigDrawer = () => {
               </div>
             ) : (
               <>
-                <div className="px-5 sm:px-8 pt-5 sm:pt-8 pb-4 flex items-start justify-between gap-3">
-                  <div>
-                    <h3 className="text-heading font-bold text-white tracking-tight">
-                      New Scan
-                    </h3>
-                    <p className="text-caption text-[#A1A1AA] mt-0.5">
-                      Your resume is sent to our backend and Google Gemini for
-                      processing. Local saving is optional; Clear data removes
-                      your local draft. Avoid including sensitive identifiers.
-                    </p>
-                  </div>
+                <div className="scan-bar">
+                  <span>MatchMyRole</span>
                   <button
                     aria-label="Close scan settings"
                     onClick={() => setShowConfigDrawer(false)}
@@ -260,20 +247,28 @@ export const ConfigDrawer = () => {
                   </button>
                 </div>
 
-                <div className="flex-1 min-h-0 overflow-y-auto p-5 sm:p-8 space-y-6 sm:space-y-8">
-                  <div>
+                <div className="scan-scroll">
+                  <div className="scan-content">
+                    <header className="scan-heading">
+                      <h2>Set up your review.</h2>
+                      <p>Choose a resume and the role you want to review it for.</p>
+                    </header>
+                    <div className="scan-fields">
+                  <section className="scan-source">
                     <div className="flex items-center justify-between mb-4">
-                      <p className="label-tiny text-[#A1A1AA]">
-                        1. RESUME INPUT
+                      <p className="scan-label">
+                        Your resume
                       </p>
                       <div className="flex bg-white/5 rounded-lg p-0.5">
                         <button
+                          aria-pressed={resumeInputMode === "pdf"}
                           onClick={() => setResumeInputMode("pdf")}
                           className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${resumeInputMode === "pdf" ? "bg-white/10 text-white shadow-sm" : "text-gray-400 hover:text-white"}`}
                         >
                           PDF
                         </button>
                         <button
+                          aria-pressed={resumeInputMode === "text"}
                           onClick={() => setResumeInputMode("text")}
                           className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${resumeInputMode === "text" ? "bg-white/10 text-white shadow-sm" : "text-gray-400 hover:text-white"}`}
                         >
@@ -286,7 +281,7 @@ export const ConfigDrawer = () => {
                       {resumeInputMode === "text" ? (
                         <motion.div
                           key="text-input"
-                          initial={{ opacity: 0, y: 5 }}
+                          initial={reduceMotion ? false : { opacity: 0, y: 5 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -5 }}
                         >
@@ -302,7 +297,7 @@ export const ConfigDrawer = () => {
                       ) : (
                         <motion.div
                           key="pdf-input"
-                          initial={{ opacity: 0, y: 5 }}
+                          initial={reduceMotion ? false : { opacity: 0, y: 5 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -5 }}
                         >
@@ -312,8 +307,9 @@ export const ConfigDrawer = () => {
                             accept=".pdf"
                             className="hidden"
                             onChange={(e) => {
-                              if (e.target.files?.[0])
-                                handleFile(e.target.files[0]);
+                              const selected = e.target.files?.[0];
+                              e.target.value = "";
+                              if (selected) handleFile(selected);
                             }}
                           />
                           <div
@@ -337,7 +333,7 @@ export const ConfigDrawer = () => {
                               {file ? (
                                 <motion.div
                                   key="file"
-                                  initial={{ opacity: 0, scale: 0.97 }}
+                                  initial={reduceMotion ? false : { opacity: 0, scale: 0.97 }}
                                   animate={{ opacity: 1, scale: 1 }}
                                   exit={{ opacity: 0 }}
                                   className="flex items-center justify-between gap-3 p-4 rounded-xl"
@@ -378,7 +374,7 @@ export const ConfigDrawer = () => {
                               ) : (
                                 <motion.div
                                   key="empty"
-                                  initial={{ opacity: 0 }}
+                                  initial={reduceMotion ? false : { opacity: 0 }}
                                   animate={{ opacity: 1 }}
                                   exit={{ opacity: 0 }}
                                   className="flex flex-col items-center gap-3 p-6 rounded-xl"
@@ -398,9 +394,9 @@ export const ConfigDrawer = () => {
                                   <div className="text-center">
                                     <p className="text-[#D1D5DB] text-body-sm font-medium mb-0.5">
                                       Drop PDF here or{" "}
-                                      <span className="text-white font-semibold cursor-pointer">
+                                      <button type="button" className="text-white font-semibold underline">
                                         browse
-                                      </span>
+                                      </button>
                                     </p>
                                     <p className="text-[#A1A1AA] text-caption">
                                       Max 10MB
@@ -413,11 +409,11 @@ export const ConfigDrawer = () => {
                         </motion.div>
                       )}
                     </AnimatePresence>
-                  </div>
+                  </section>
 
-                  <div>
-                    <p className="label-tiny mb-4 text-[#A1A1AA]">
-                      2. TARGET MODE
+                  <section>
+                    <p className="scan-label mb-4">
+                      Review target
                     </p>
                     <div className="mode-tabs mb-4">
                       {(["template", "custom", "audit"] as const).map((m) => (
@@ -441,7 +437,7 @@ export const ConfigDrawer = () => {
                       {mode === "template" && (
                         <motion.div
                           key="tmpl"
-                          initial={{ opacity: 0, y: 6 }}
+                          initial={reduceMotion ? false : { opacity: 0, y: 6 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -4 }}
                           className="space-y-3"
@@ -495,7 +491,7 @@ export const ConfigDrawer = () => {
                               border: "1px solid rgba(255,255,255,0.12)",
                             }}
                           >
-                            <span className="text-white not-italic font-semibold text-caption uppercase tracking-widest block mb-1">
+                            <span className="text-white not-italic font-semibold text-body-sm block mb-1">
                               Illustrative role example, not a current vacancy
                             </span>
                             "
@@ -507,7 +503,7 @@ export const ConfigDrawer = () => {
                       {mode === "custom" && (
                         <motion.div
                           key="custom"
-                          initial={{ opacity: 0, y: 6 }}
+                          initial={reduceMotion ? false : { opacity: 0, y: 6 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -4 }}
                         >
@@ -535,32 +531,19 @@ export const ConfigDrawer = () => {
                       {mode === "audit" && (
                         <motion.div
                           key="audit"
-                          initial={{ opacity: 0, y: 6 }}
+                          initial={reduceMotion ? false : { opacity: 0, y: 6 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -4 }}
-                          className="flex gap-4 p-4 rounded-xl items-start"
-                          style={{
-                            background: "rgba(255,255,255,0.02)",
-                            border: "1px solid rgba(255,255,255,0.05)",
-                          }}
+                          className="scan-help"
                         >
-                          <CheckCircle2 className="w-4.5 h-4.5 text-[#A855F7] shrink-0 mt-0.5" />
-                          <div>
-                            <p className="text-white text-body-sm font-medium mb-1">
-                              General resume audit
-                            </p>
-                            <p className="text-[#9CA3AF] text-caption leading-relaxed">
-                              Checks section completeness and measurable
-                              achievements without a target job.
-                            </p>
-                          </div>
+                          Check your resume’s sections and achievements without a job description.
                         </motion.div>
                       )}
                     </AnimatePresence>
-                  </div>
+                  </section>
 
-                  <div>
-                    <p className="label-tiny mb-4 text-[#A1A1AA]">3. DETAILS</p>
+                  <section>
+                    <p className="scan-label mb-4">Experience</p>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <p className="label-tiny mb-2 text-[#9CA3AF]">
@@ -579,7 +562,7 @@ export const ConfigDrawer = () => {
                       </div>
                       <div>
                         <p className="label-tiny mb-2 text-[#9CA3AF]">
-                          Experience (yrs)
+                          Years of experience
                         </p>
                         <input
                           aria-label="Years of experience"
@@ -594,15 +577,17 @@ export const ConfigDrawer = () => {
                         />
                       </div>
                     </div>
-                  </div>
+                  </section>
 
+                  </div>
+                  <p className="scan-privacy">Running a review sends your resume to the analysis server and its configured model (Gemini or local Ollama). Saving a local draft is optional. Use Clear data to remove it. Omit sensitive identifiers.</p>
                   <AnimatePresence>
                     {error && (
                       <motion.div
-                        initial={{ opacity: 0, y: -6 }}
+                        initial={reduceMotion ? false : { opacity: 0, y: -6 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0 }}
-                        className="flex gap-2 p-3 rounded-xl"
+                        role="alert" className="flex gap-2 p-3 rounded-xl"
                         style={{
                           background: "rgba(239,68,68,0.08)",
                           border: "1px solid rgba(239,68,68,0.2)",
@@ -617,8 +602,9 @@ export const ConfigDrawer = () => {
                   </AnimatePresence>
                 </div>
 
+                </div>
                 {/* Sticky Run Analysis footer — always visible, outside scroll area */}
-                <div className="px-5 sm:px-8 pb-5 sm:pb-8 pt-5 border-t border-white/[0.06] bg-black/30 backdrop-blur-sm flex-shrink-0">
+                <div className="scan-submit">
                   <button
                     onClick={handleAnalyze}
                     disabled={
@@ -626,13 +612,7 @@ export const ConfigDrawer = () => {
                     }
                     className={`w-full py-4 text-[15px] font-semibold gap-3 group ${(resumeInputMode === "pdf" ? file : resumeText.trim()) ? "btn-primary" : "btn-secondary"}`}
                   >
-                    <Sparkles
-                      className={`w-5 h-5 ${(resumeInputMode === "pdf" ? file : resumeText.trim()) ? "text-white" : "text-[#A1A1AA]"}`}
-                    />
-                    <span className="tracking-wide">Run Analysis</span>
-                    <ArrowRight
-                      className={`w-5 h-5 ml-1 ${(resumeInputMode === "pdf" ? file : resumeText.trim()) ? "text-white opacity-80 group-hover:translate-x-1 transition-transform" : "text-[#A1A1AA]"}`}
-                    />
+                    Run Analysis
                   </button>
                 </div>
               </>

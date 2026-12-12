@@ -1,5 +1,6 @@
 import { lazy } from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import "./desk.css";
 import NotFound from "./pages/NotFound.tsx";
 import { AppShell } from "./components/layout/AppShell.tsx";
 import { DashboardPage } from "./features/dashboard/components/DashboardPage.tsx";
@@ -30,6 +31,7 @@ const App = () => (
           <Route path="/" element={<AppShell />}>
             <Route index element={<DashboardPage />} />
             <Route path="dashboard" element={<DashboardPage />} />
+            <Route path="sample-review" element={<Navigate to="/dashboard" replace />} />
             <Route path="builder" element={<ResumeBuilder />} />
             <Route path="cover" element={<CoverLetterView />} />
             <Route path="skills" element={<SkillsAnalysisView />} />

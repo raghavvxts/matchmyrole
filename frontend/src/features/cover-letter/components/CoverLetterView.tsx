@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useRef } from "react";
-import { Sparkles, Zap, Mail, ChevronDown, ChevronUp } from "lucide-react";
+import { Mail, ChevronDown, ChevronUp } from "lucide-react";
 import { useResumeContext } from "../../../contexts/ResumeContext";
 import { generateCoverLetter } from "../../../services/api/coverLetter";
 import { PlaceholderView } from "../../../components/ui/PlaceholderView";
@@ -78,7 +78,7 @@ export const CoverLetterView = () => {
 
   return (
     <div className="workspace-page space-y-6">
-      <div className="mb-8">
+      <header>
         <h1 className="text-title font-bold text-white mb-2">
           Cover Letter Generator
         </h1>
@@ -86,12 +86,13 @@ export const CoverLetterView = () => {
           Generate a tailored cover letter based on your resume and job
           description.
         </p>
-      </div>
+      </header>
 
       {/* Collapsible JD Input */}
       <div className="mb-6">
         <button
           onClick={() => setShowJdInput(!showJdInput)}
+          aria-expanded={showJdInput}
           className="flex items-center gap-2 text-body-sm text-[#9CA3AF] hover:text-white transition-colors mb-3"
         >
           {showJdInput ? (
@@ -118,7 +119,7 @@ export const CoverLetterView = () => {
         )}
         {jobDescription && !showJdInput && (
           <p className="text-caption text-[#A1A1AA] pl-6">
-            ✓ Job description loaded (
+            Job description added (
             {jobDescription.trim().split(/\s+/).length} words)
           </p>
         )}
@@ -127,7 +128,7 @@ export const CoverLetterView = () => {
       {/* Tone Selector */}
       {!loading && (
         <div className="mb-8">
-          <p className="label-tiny text-[#A1A1AA] mb-3">TONE</p>
+          <p className="label-tiny text-[#A1A1AA] mb-3">Tone</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {TONES.map((t) => (
               <button
@@ -136,13 +137,8 @@ export const CoverLetterView = () => {
                 key={t.key}
                 onClick={() => {
                   setTone(t.key);
-                  setLetter("");
                 }}
-                className={`p-3 rounded-xl cursor-pointer transition-all text-center ${
-                  tone === t.key
-                    ? "border-2 border-purple-500/50 bg-purple-500/10"
-                    : "border border-white/10 hover:border-white/20 hover:bg-white/[0.03]"
-                }`}
+                className="tone-choice"
               >
                 <p
                   className={`text-body-sm font-semibold ${tone === t.key ? "text-white" : "text-[#9CA3AF]"}`}
@@ -160,9 +156,8 @@ export const CoverLetterView = () => {
         <div className="flex justify-center py-6">
           <button
             onClick={generate}
-            className="btn-primary px-10 py-4 text-[17px] font-semibold gap-3 hover:-translate-y-0.5 transition-all shadow-xl"
+            className="btn-primary px-10 py-4 text-[17px] font-semibold gap-3"
           >
-            <Sparkles className="w-5 h-5" />
             Generate Cover Letter
           </button>
         </div>
@@ -209,15 +204,12 @@ export const CoverLetterView = () => {
           </a>
           <div className="mt-6 flex flex-wrap gap-4 items-center justify-between">
             <p className="text-caption text-[#A1A1AA]">
-              Tone: {TONES.find((t) => t.key === tone)?.label}
+              Selected tone: {TONES.find((t) => t.key === tone)?.label}
             </p>
             <button
-              onClick={() => {
-                setLetter("");
-              }}
+              onClick={generate}
               className="btn-secondary px-6 py-3 text-[14px] font-medium gap-2"
             >
-              <Zap className="w-4 h-4" />
               Regenerate
             </button>
           </div>

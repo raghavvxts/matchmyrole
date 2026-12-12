@@ -32,10 +32,7 @@ export const AnalysisResults = () => {
     <div className="workspace-page space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-sm text-text-secondary mb-2">
-            1. Analyze <span aria-hidden="true">→</span> 2. Review{" "}
-            <span aria-hidden="true">→</span> 3. Edit & export
-          </p>
+
           <h1 className="text-2xl font-bold">Analysis Report</h1>
           <p className="mt-2 text-text-secondary">
             {result.candidate_name || "Your resume"} ·{" "}
@@ -80,7 +77,7 @@ export const AnalysisResults = () => {
               key={finding}
               className="glass-card min-w-0 p-5 flex flex-col items-start gap-4"
             >
-              <span className="text-sm text-purple-300 font-semibold">
+              <span className="text-sm text-blue-300 font-semibold">
                 Priority {i + 1}
               </span>
               <p className="text-base leading-relaxed flex-1">{finding}</p>

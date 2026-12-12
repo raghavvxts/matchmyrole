@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useRef } from "react";
-import { Sparkles, AlertCircle, Zap, BrainCircuit } from "lucide-react";
+import { BrainCircuit } from "lucide-react";
 import { useResumeContext } from "../../../contexts/ResumeContext";
 import { PlaceholderView } from "../../../components/ui/PlaceholderView";
 import { AILoader } from "../../../components/ui/Shared";
@@ -18,7 +18,6 @@ export const SkillsAnalysisView = () => {
     skillsData: data,
     setSkillsData: setData,
     yearsExperience,
-    setShowConfigDrawer,
     setShowStrategist,
     setStrategistQuery,
   } = useResumeContext();
@@ -64,7 +63,6 @@ export const SkillsAnalysisView = () => {
         <PlaceholderView
           title="Skills Analysis"
           icon={BrainCircuit}
-          iconColor="text-emerald-400"
           description="Upload your resume to map out your technical gaps and get upskilling recommendations."
         />
       </div>
@@ -73,13 +71,9 @@ export const SkillsAnalysisView = () => {
   const CategorySection = ({
     title,
     dataObj,
-    colorClass,
-    barColor,
   }: {
     title: string;
     dataObj: any;
-    colorClass: string;
-    barColor: string;
   }) => {
     if (!dataObj) return null;
     return (
@@ -90,14 +84,14 @@ export const SkillsAnalysisView = () => {
             <span className="text-label font-semibold text-[#9CA3AF] shrink-0">
               {dataObj.score}/100
             </span>
-            <BarProgress value={dataObj.score} color={barColor} height="h-2" />
+            <BarProgress value={dataObj.score} color="bg-blue-500" height="h-2" />
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
           {dataObj.skills.map((skill: string, i: number) => (
             <span
               key={i}
-              className={`px-3 py-1.5 rounded-lg text-label font-medium border ${colorClass}`}
+              className="skill-term"
             >
               {skill}
             </span>
@@ -109,14 +103,13 @@ export const SkillsAnalysisView = () => {
 
   return (
     <div className="workspace-page space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-title font-bold text-white mb-2">
             Skills Analysis
           </h1>
           <p className="text-[#9CA3AF] text-body-sm">
-            Evidence found in your resume, not a verified assessment of
-            proficiency.
+            Explore the skills mentioned in your resume and the evidence behind each one.
           </p>
         </div>
         {!data && !loading && (
@@ -124,14 +117,13 @@ export const SkillsAnalysisView = () => {
             onClick={generate}
             className="btn-primary px-10 py-4 text-[17px] font-semibold gap-3 sm:shrink-0 hover:-translate-y-0.5 transition-all"
           >
-            <Sparkles className="w-5 h-5" />
             Analyze Skills
           </button>
         )}
-      </div>
+      </header>
 
       {toast && (
-        <div className="fixed bottom-6 right-6 bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 px-4 py-2 rounded-lg text-sm font-medium z-50 animate-fade-in-up">
+        <div role="status" className="text-sm text-text-secondary">
           {toast}
         </div>
       )}
@@ -160,35 +152,24 @@ export const SkillsAnalysisView = () => {
             <CategorySection
               title="Technical Expertise"
               dataObj={data.technical}
-              colorClass="bg-blue-500/10 text-blue-300 border-blue-500/20"
-              barColor="bg-blue-500"
             />
             <CategorySection
               title="Soft Skills"
               dataObj={data.soft}
-              colorClass="bg-emerald-500/10 text-emerald-300 border-emerald-500/20"
-              barColor="bg-emerald-500"
             />
             <CategorySection
               title="Domain Knowledge"
               dataObj={data.domain}
-              colorClass="bg-purple-500/10 text-purple-300 border-purple-500/20"
-              barColor="bg-purple-500"
             />
 
             {/* Gaps Section */}
             {data.gaps && data.gaps.length > 0 && (
               <div
                 className="glass-card p-6"
-                style={{
-                  background: "rgba(245,158,11,0.03)",
-                  border: "1px solid rgba(245,158,11,0.15)",
-                }}
               >
                 <div className="flex items-center gap-2 mb-4">
-                  <AlertCircle className="w-4 h-4 text-amber-500" />
                   <h3 className="text-[16px] font-bold text-white">
-                    Identified Gaps
+                    Skills to review
                   </h3>
                 </div>
                 <div className="space-y-3">
@@ -196,7 +177,7 @@ export const SkillsAnalysisView = () => {
                     <button
                       type="button"
                       key={i}
-                      className="w-full text-left flex flex-col gap-2 p-4 rounded-xl bg-amber-500/5 border border-amber-500/20 hover:bg-amber-500/10 transition-all cursor-pointer group"
+                      className="skill-gap"
                       onClick={() => {
                         setShowStrategist(true);
                         setStrategistQuery(
@@ -205,11 +186,10 @@ export const SkillsAnalysisView = () => {
                       }}
                     >
                       <div className="flex gap-3 items-start text-body-sm text-[#D1D5DB] leading-relaxed">
-                        <AlertCircle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                         <span className="flex-1">{gap}</span>
                       </div>
-                      <div className="flex justify-end text-amber-400 text-xs font-bold opacity-100 transition-opacity translate-x-[-10px] group-hover:translate-x-0">
-                        Fix This →
+                      <div className="text-sm text-accent-functional">
+                        Review with assistant
                       </div>
                     </button>
                   ))}
@@ -227,8 +207,7 @@ export const SkillsAnalysisView = () => {
               disabled={loading}
               className="btn-secondary px-10 py-4 text-[17px] font-semibold gap-3 shadow-sm border-white/5 hover:bg-white/5 w-full sm:w-auto justify-center hover:-translate-y-0.5 transition-all"
             >
-              <Sparkles className="w-5 h-5" />
-              {loading ? "Re-Analyzing..." : "Re-Analyze"}
+                {loading ? "Re-Analyzing..." : "Re-Analyze"}
             </button>
           </div>
         </div>

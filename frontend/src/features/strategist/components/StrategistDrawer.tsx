@@ -110,7 +110,7 @@ export const StrategistDrawer = ({
         {messages.map((m, i) => (
           <div
             key={i}
-            className={`p-3 rounded-xl whitespace-pre-wrap break-words ${m.sender === "user" ? "bg-purple-500/20" : "bg-white/5"}`}
+            className={`p-3 rounded-xl whitespace-pre-wrap break-words ${m.sender === "user" ? "bg-blue-500/20" : "bg-white/5"}`}
           >
             <span className="text-xs text-text-secondary block mb-1">
               {m.sender === "user" ? "You" : "Assistant"}

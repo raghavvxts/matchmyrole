@@ -14,8 +14,8 @@ export const PlaceholderView = ({
 }) => {
   const { setShowConfigDrawer } = useResumeContext();
   return (
-    <section className="empty-state glass-card">
-      <Icon className="w-8 h-8 text-purple-300" aria-hidden="true" />
+    <section className="empty-state">
+      <Icon className="w-8 h-8 text-accent-functional" aria-hidden="true" />
       <h1 className="text-2xl font-bold">{title}</h1>
       <p className="text-text-secondary leading-relaxed">{description}</p>
       <div className="empty-state-actions">

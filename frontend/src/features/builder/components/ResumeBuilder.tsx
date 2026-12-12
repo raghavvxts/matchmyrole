@@ -265,9 +265,7 @@ export const ResumeBuilder = () => {
   return (
     <div className="workspace-page builder-page space-y-5">
       <header>
-        <p className="text-sm text-text-secondary mb-2">
-          Review → Edit → Export
-        </p>
+
         <h1 className="text-2xl font-bold">Resume Builder</h1>
         <a
           href="#pdf-preview"
@@ -384,8 +382,8 @@ export const ResumeBuilder = () => {
                       </p>
                       <p>{parsedResume.summary || "No summary yet"}</p>
                     </div>
-                    <div className="border border-purple-300/25 rounded-xl p-4">
-                      <p className="text-sm text-purple-200 mb-2">
+                    <div className="border border-blue-300/25 rounded-xl p-4">
+                      <p className="text-sm text-blue-200 mb-2">
                         Suggested revision
                       </p>
                       <p>{result.ai_recommendations.summary_rewrite}</p>
@@ -477,7 +475,7 @@ export const ResumeBuilder = () => {
                             </p>
                           </div>
                           <div>
-                            <p className="text-sm text-purple-200 mb-2">
+                            <p className="text-sm text-blue-200 mb-2">
                               Suggested revision
                             </p>
                             <p>{bullet}</p>

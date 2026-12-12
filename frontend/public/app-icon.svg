@@ -1,51 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="MatchMyRole">
-  <defs>
-    <!-- Background Gradient -->
-    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0F081D" />
-      <stop offset="100%" stop-color="#05020A" />
-    </linearGradient>
-    
-    <!-- Accent Purple Glow -->
-    <linearGradient id="primaryGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#C084FC" />
-      <stop offset="100%" stop-color="#8B5CF6" />
-    </linearGradient>
-    
-    <!-- Accent Teal/Blue Glow -->
-    <linearGradient id="secondaryGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#38BDF8" />
-      <stop offset="100%" stop-color="#0EA5E9" />
-    </linearGradient>
-    
-    <!-- White Gradient -->
-    <linearGradient id="whiteGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#FFFFFF" />
-      <stop offset="100%" stop-color="#E2E8F0" />
-    </linearGradient>
-  </defs>
-
-  <!-- Background Base -->
-  <rect width="64" height="64" rx="16" fill="url(#bgGrad)" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1.5" />
-  
-  <!-- Subtle Ambient Glow -->
-  <circle cx="32" cy="32" r="20" fill="#8B5CF6" opacity="0.15" filter="blur(8px)" />
-
-  <!-- Stylized Document Shield -->
-  <path d="M20 18C20 15.7909 21.7909 14 24 14H38L44 20V46C44 48.2091 42.2091 50 40 50H24C21.7909 50 20 48.2091 20 46V18Z" fill="url(#bgGrad)" stroke="url(#primaryGrad)" stroke-width="2" />
-  
-  <!-- Folded Corner -->
-  <path d="M38 14V20H44L38 14Z" fill="url(#primaryGrad)" />
-
-  <!-- Document Lines (Representing Resume Structure) -->
-  <line x1="25" y1="26" x2="33" y2="26" stroke="url(#whiteGrad)" stroke-width="2" stroke-linecap="round" />
-  <line x1="25" y1="32" x2="39" y2="32" stroke="rgba(255, 255, 255, 0.4)" stroke-width="2" stroke-linecap="round" />
-  <line x1="25" y1="38" x2="35" y2="38" stroke="rgba(255, 255, 255, 0.4)" stroke-width="2" stroke-linecap="round" />
-
-  <!-- Sparkling AI Core (Bottom Right overlapping the document) -->
-  <g transform="translate(38, 38)">
-    <circle cx="0" cy="0" r="10" fill="url(#bgGrad)" stroke="url(#secondaryGrad)" stroke-width="1.5" />
-    <!-- Glowing Sparkle Path -->
-    <path d="M0 -6C0 -6 0 0 6 0C0 0 0 6 0 6C0 6 0 0 -6 0C0 0 0 -6 0 -6Z" fill="url(#secondaryGrad)" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="MatchMyRole">
+  <rect width="64" height="64" rx="14" fill="#111113"/>
+  <rect x="29" y="11" width="24" height="39" rx="5" fill="#596072" transform="rotate(9 41 30)"/>
+  <g transform="rotate(-7 27 33)">
+    <rect x="13" y="13" width="27" height="40" rx="5" fill="#f5f5f7"/>
+    <path d="M19 25h13m-13 6h15m-15 6h10" stroke="#505057" stroke-width="2.5" stroke-linecap="round"/>
   </g>
 </svg>

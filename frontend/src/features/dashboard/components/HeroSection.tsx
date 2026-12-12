@@ -1,48 +1,28 @@
 import React from "react";
-import { Upload, FileText } from "lucide-react";
 import { useResumeContext } from "../../../contexts/ResumeContext";
 
-export const HeroSection = () => {
-  const { setShowConfigDrawer, setMode, setResumeInputMode } =
-    useResumeContext();
-  return (
-    <section className="flex-1 flex flex-col justify-center relative px-6 sm:px-8 lg:px-12 py-12 min-h-[calc(100dvh-6rem)] lg:min-h-full">
-      <div className="max-w-[720px] lg:w-[90%] xl:w-[80%] relative z-10">
-        <h1 className="text-hero sm:text-6xl lg:text-[54px] xl:text-[68px] font-bold text-white leading-[1.08] tracking-[-0.03em] mb-6 font-display">
-          Smarter Resumes.
-          <br />
-          Bigger Opportunities.
-        </h1>
-        <p className="text-slate-200 text-base lg:text-lg leading-relaxed mb-9 max-w-lg">
-          Get AI-powered insights to improve your resume, match the right jobs
-          and stand out.
-        </p>
-        <div className="flex gap-3 flex-wrap mb-3">
-          <button
-            onClick={() => {
-              setShowConfigDrawer(true);
-              setResumeInputMode("pdf");
-              setMode("template");
-            }}
-            className="btn-primary px-8 py-4 text-base font-semibold gap-3"
-          >
-            <Upload className="w-5 h-5" />
-            Upload Resume
-          </button>
-          <button
-            onClick={() => {
-              setShowConfigDrawer(true);
-              setResumeInputMode("text");
-              setMode("audit");
-            }}
-            className="btn-secondary px-8 py-4 text-base font-medium gap-3"
-          >
-            <FileText className="w-5 h-5" />
-            Paste Text
-          </button>
-        </div>
-        <p className="text-sm text-slate-300 mt-3">Supports PDF · Max 10MB</p>
-      </div>
-    </section>
-  );
-};
+
+export function HeroSection() {
+  const { setFile, setMode, jobDescription, setResumeInputMode, setShowConfigDrawer } = useResumeContext();
+  const [error, setError] = React.useState("");
+  function configure(input: "pdf" | "text") {
+    setResumeInputMode(input);
+    setMode(jobDescription.trim() ? "custom" : "audit");
+    setShowConfigDrawer(true);
+  }
+  return <div className="desk-design"><div className="desk-sequence"><section className="desk"><div className="copy">
+    <h1>Application Desk</h1><p>Your resume and the role. Side by side.</p>
+    <div className="actions"><label className="upload">Choose a resume<input type="file" accept=".pdf,application/pdf" aria-label="Choose a resume PDF" onChange={event => {
+      const file = event.target.files?.[0];
+      event.target.value = "";
+      if (!file) return;
+      if (file.size > 10 * 1024 * 1024 || !(file.type === "application/pdf" || (!file.type && /\.pdf$/i.test(file.name)))) {
+        setError("Choose a PDF of 10 MB or less."); return;
+      }
+      setError(""); setFile(file); configure("pdf");
+    }} /></label><button aria-label="Paste Text" onClick={() => configure("text")}>Paste resume text</button></div>
+    <small id="file-note">PDF up to 10 MB</small>
+    {error && <p role="alert">{error}</p>}</div>
+    <div className="stage" aria-label="Sample resume paired with its target role"><article className="brief"><small>Role brief</small><h2>Product<br />Designer</h2><hr /><p>Interaction design</p><p>Customer research</p><p>Design systems</p></article><article className="resume"><small>Portfolio resume</small><h2>Mara Ellis</h2><p>Product designer</p><hr /><strong>Experience</strong><p>Redesigned the mobile checkout flow across four markets.</p><strong>Research</strong><p>Interviewed twelve customers before prototyping.</p></article></div>
+    </section></div></div>;
+}

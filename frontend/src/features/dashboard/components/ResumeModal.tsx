@@ -2,7 +2,7 @@ import { useDialog } from "../../../hooks/use-dialog";
 import React from "react";
 import { Link } from "react-router-dom";
 import { suggestionWarnings } from "../../../lib/suggestionReview";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { X, FileText as FileIcon, ChevronRight } from "lucide-react";
 import { useResumeContext } from "../../../contexts/ResumeContext";
 import { CopyButton } from "../../../components/ui/Shared";
@@ -18,6 +18,7 @@ export const ResumeModal = () => {
     setShowResumeModal,
   } = useResumeContext();
 
+  const reduceMotion = useReducedMotion();
   const dialogRef = useDialog(showResumeModal, () => setShowResumeModal(false));
   return (
     <AnimatePresence>
@@ -27,24 +28,24 @@ export const ResumeModal = () => {
           role="dialog"
           aria-modal="true"
           aria-label="Resume suggestions"
-          initial={{ opacity: 0 }}
+          initial={reduceMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           className="fixed inset-0 z-50 flex items-center justify-center p-6"
         >
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={reduceMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="absolute inset-0 bg-black/60 backdrop-blur-md"
             onClick={() => setShowResumeModal(false)}
           />
           <motion.div
-            initial={{ opacity: 0, scale: 0.97, y: 16 }}
+            initial={reduceMotion ? false : { opacity: 0, scale: 0.97, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 16 }}
-            transition={{ type: "spring", stiffness: 380, damping: 32 }}
+            transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 32 }}
             className="relative z-10 w-full max-w-[500px] max-h-[82vh] flex flex-col rounded-2xl overflow-hidden glass-modal"
           >
             {/* Header */}
@@ -103,7 +104,7 @@ export const ResumeModal = () => {
                       color: "#FFFFFF",
                     }}
                   >
-                    {result.score}% Match
+                    {result.score}% {(result.analysis_mode === "audit") ? "complete" : "match"}
                   </span>
                 )}
               </div>
@@ -126,7 +127,7 @@ export const ResumeModal = () => {
               {parsedTextForModal.summary && (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <p className="label-tiny">AI Rewritten Summary</p>
+                    <p className="label-tiny">Suggested summary</p>
                     <CopyButton text={parsedTextForModal.summary} />
                   </div>
                   <p className="text-sm text-text-secondary">
@@ -143,7 +144,7 @@ export const ResumeModal = () => {
                     </p>
                   ))}
                   <div
-                    className="p-4 rounded-xl italic text-label text-[#9CA3AF] leading-relaxed"
+                    className="p-4 rounded-xl text-body text-text-secondary leading-relaxed"
                     style={{
                       background: "rgba(255,255,255,0.05)",
                       border: "1px solid rgba(255,255,255,0.1)",
@@ -176,7 +177,7 @@ export const ResumeModal = () => {
                     >
                       <ChevronRight className="w-4 h-4 text-[#A1A1AA] shrink-0 mt-0.5" />
                       <div className="flex-1 min-w-0 space-y-2">
-                        <p className="text-caption text-[#9CA3AF] leading-relaxed">
+                        <p className="text-body-sm text-text-secondary leading-relaxed">
                           {b}
                         </p>
                         {suggestionWarnings(resumeText, b).map((flag) => (

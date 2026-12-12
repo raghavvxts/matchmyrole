@@ -1,5 +1,6 @@
+import { AppearancePicker } from "./AppearancePicker";
 import React from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Link, Outlet, useLocation } from "react-router-dom";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 import { MobileNavbar } from "./MobileNavbar";
@@ -15,6 +16,7 @@ export const AppShell = () => {
     if (mainRef.current) mainRef.current.scrollTop = 0;
   }, [location.pathname]);
   const {
+    file,
     isReady,
     parsedResume,
     showStrategist,
@@ -23,23 +25,21 @@ export const AppShell = () => {
     showConfigDrawer,
   } = useResumeContext();
 
+  const hasDocument = Boolean(file || isReady || parsedResume);
+
   return (
     <div className="app-shell flex bg-bg-base text-text-primary selection:bg-accent-functional/30 relative overflow-hidden h-[100dvh]">
-      <div className="app-background" aria-hidden="true">
-        <img
-          src="/images/homepage-background.jpg"
-          alt=""
-          width={1672}
-          height={941}
-          decoding="async"
-        />
-        <div className="app-background-shade" />
-      </div>
+      <div className="app-background" aria-hidden="true" />
 
-      {/* Embedded Components (Layer 2 - Glass & Layer 3 - Interactive) */}
-      <Sidebar />
+      {hasDocument && <Sidebar />}
 
       <div className="flex-1 flex flex-col relative z-10 min-w-0 h-full overflow-hidden">
+        {!hasDocument && (
+          <div className="desk-design"><header>
+            <Link to="/dashboard" aria-label="Dashboard" className="brand"><img src="/app-icon.svg?v=4" alt="" width="24" height="24" />MatchMyRole</Link>
+            <nav aria-label="Workspace"><Link to="/dashboard" aria-current={["/", "/dashboard"].includes(location.pathname) ? "page" : undefined}>Desk</Link><Link to="/builder" aria-current={location.pathname === "/builder" ? "page" : undefined}>Resume builder</Link><AppearancePicker /></nav>
+          </header></div>
+        )}
         {(isReady || parsedResume) && <Topbar />}
 
         <main
@@ -59,7 +59,7 @@ export const AppShell = () => {
         </main>
       </div>
 
-      {!showConfigDrawer && !showStrategist && <MobileNavbar />}
+      {hasDocument && !showConfigDrawer && !showStrategist && <MobileNavbar />}
 
       <StrategistDrawer
         isOpen={showStrategist}

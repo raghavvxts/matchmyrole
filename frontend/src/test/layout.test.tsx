@@ -31,21 +31,18 @@ it("keeps the same artwork across navigation and entering the editor", () => {
     </MemoryRouter>,
   );
   const artwork = container.querySelector(
-    'img[src="/images/homepage-background.jpg"]',
+    '.app-background',
   );
   expect(artwork).not.toBeNull();
-  for (const name of ["Resume Builder", "Skills Analysis", "Cover Letter"]) {
+  expect(screen.queryByRole("link", { name: "Resume Builder" })).toBeNull();
+  fireEvent.click(screen.getByRole("link", { name: "Resume builder" }));
+  fireEvent.click(screen.getByRole("button", { name: "Start an empty resume" }));
+  for (const name of ["Skills Analysis", "Cover Letter", "Resume Builder"]) {
     fireEvent.click(screen.getByRole("link", { name }));
-    expect(
-      container.querySelector('img[src="/images/homepage-background.jpg"]'),
-    ).toBe(artwork);
+    expect(container.querySelector(".app-background")).toBe(artwork);
   }
-  fireEvent.click(screen.getByRole("link", { name: "Resume Builder" }));
-  fireEvent.click(
-    screen.getByRole("button", { name: "Start an empty resume" }),
-  );
   expect(
-    container.querySelector('img[src="/images/homepage-background.jpg"]'),
+    container.querySelector('.app-background'),
   ).toBe(artwork);
   expect(screen.queryByRole("link", { name: "Edit & export" })).toBeNull();
 });
