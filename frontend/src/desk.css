@@ -9,7 +9,7 @@
 :where(.desk-design) nav a[aria-current]{color:var(--white)}
 :where(.desk-design) .desk{text-align:center;overflow:hidden;padding-top:clamp(48px,8vh,92px);background:radial-gradient(ellipse 64% 41% at 50% 100%,#242735,transparent)}
 :where(.desk-design) h1,:where(.desk-design) h2,:where(.desk-design) p{margin:0}
-:where(.desk-design) h1{font-size:clamp(42px,6vw,84px);line-height:1.04;letter-spacing:-.06em;font-weight:600}
+.desk-design h1{font-size:clamp(42px,6vw,84px);line-height:1.04;letter-spacing:-.06em;font-weight:600}
 :where(.desk-design) .copy>p,:where(.desk-design) .heading>p:last-child{margin:10px auto 22px;font-size:clamp(19px,2.2vw,31px);letter-spacing:-.035em}
 :where(.desk-design) .actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px}
 :where(.desk-design) .actions button,:where(.desk-design) .upload{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 21px;border-radius:100px;font-size:16px}
@@ -19,7 +19,7 @@
 :where(.desk-design) .actions button:hover{background:var(--blue);color:black}
 :where(.desk-design) .upload:focus-within,:where(.desk-design) :focus-visible{outline:2px solid #8ac7ff;outline-offset:4px}
 :where(.desk-design) #file-note{display:block;color:var(--muted);margin:12px auto;font-size:12px;overflow-wrap:anywhere}
-:where(.desk-design) .stage{width:min(96%,820px);container-type:inline-size;position:relative;aspect-ratio:1.9;margin:42px auto 0;text-align:left;isolation:isolate}
+:where(.desk-design) .stage{width:min(96%,clamp(820px,62vw,1180px));container-type:inline-size;position:relative;aspect-ratio:1.9;margin:42px auto 0;text-align:left;isolation:isolate}
 :where(.desk-design) .stage article{position:absolute;width:45%;height:110%;border-radius:2cqw 2cqw 0 0;padding:4.4cqw;box-shadow:0 2cqw 8cqw #0008}
 :where(.desk-design) .resume{left:11%;top:5%;transform:rotate(-7deg);background:linear-gradient(125deg,#fff,#e6e8ee);color:#222329}
 :where(.desk-design) .brief{right:10%;top:8%;transform:rotate(8deg);background:linear-gradient(135deg,#596072,#272933 85%);border:1px solid #ffffff38}
@@ -36,7 +36,7 @@
 :where(.desk-design) .notes blockquote{margin:20px 0 10px;font-size:22px;letter-spacing:-.025em}
 :where(.desk-design) .notes p{color:var(--muted);max-width:60ch}
 :where(.desk-design) footer{position:relative;background:#151517;min-height:70px;color:var(--muted);font-size:12px}
-@media(max-width:600px){:where(.desk-design) nav{gap:14px}:where(.desk-design) .copy{padding-inline:12px}:where(.desk-design) .stage{width:115%;margin-left:-7.5%;aspect-ratio:1.45}:where(.desk-design) .stage article{height:96%}:where(.desk-design) .actions button,:where(.desk-design) .upload{font-size:14px;padding-inline:16px}:where(.desk-design) .desk{min-height:76svh;display:flex;flex-direction:column;justify-content:space-between}:where(.desk-design) .reading h1{font-size:44px}}
+@media(max-width:600px){:where(.desk-design) nav{gap:14px}:where(.desk-design) .copy{padding-inline:12px}:where(.desk-design) .stage{width:115%;margin-left:-7.5%;aspect-ratio:1.45}:where(.desk-design) .stage article{height:96%}:where(.desk-design) .actions button,:where(.desk-design) .upload{font-size:14px;padding-inline:16px}:where(.desk-design) .desk{justify-content:space-between}:where(.desk-design) .reading h1{font-size:44px}}
 .desk-design { color:var(--white); background:var(--bg); }
 .desk-design .stage h2 {font-weight:700}
 .desk-design .stage hr {height:0}
@@ -105,3 +105,11 @@
 .scan-page .glass-input { border-radius:12px; }
 .scan-page .drop-zone.has-file { background:transparent; }
 .scan-page .scan-source button[aria-pressed] { min-height:36px; min-width:44px; }
+
+/* Fill the available main pane, including when workspace chrome is visible. */
+.app-main:has(.desk-sequence) > div,
+.desk-design:has(> .desk-sequence), .desk-sequence {
+  display:flex; flex:1; flex-direction:column;
+}
+.desk-sequence > .desk { flex:1; display:flex; flex-direction:column; justify-content:space-between; }
+.desk-sequence .stage { flex-shrink:0; }
