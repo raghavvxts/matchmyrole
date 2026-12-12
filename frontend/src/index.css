@@ -579,7 +579,7 @@ body:has(.app-shell)::after { display: none; }
 .tone-choice[aria-pressed=true] { border-color:var(--accent-functional); box-shadow:inset 0 0 0 1px var(--accent-functional); }
 @media (hover:hover) { .tone-choice:hover,.skill-gap:hover { background:#202022; } }
 
-.appearance-picker {position:relative;display:inline-grid;place-items:center;width:44px;height:44px;color:var(--text-secondary);flex:none}
+.appearance-picker {overflow:hidden;border-radius:50%;position:relative;display:inline-grid;place-items:center;width:44px;height:44px;color:var(--text-secondary);flex:none}
 .appearance-picker select {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .appearance-picker:focus-within {outline:2px solid var(--accent-functional);border-radius:50%}
 html[data-theme=light] {
