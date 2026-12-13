@@ -1,5 +1,6 @@
 import React from "react";
-import { Link, useLocation } from "react-router-dom";
+import { WorkspaceLink } from "./WorkspaceLink";
+import { useLocation } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { LayoutDashboard, FileText, BarChart3, PenTool } from "lucide-react";
 
@@ -23,11 +24,11 @@ export const MobileNavbar = () => {
           location.pathname === path ||
           (path === "/dashboard" && location.pathname === "/");
         return (
-          <Link
+          <WorkspaceLink
             key={path}
             to={path}
             aria-current={active ? "page" : undefined}
-            className="relative group flex flex-col items-center justify-center flex-1 min-w-0 h-full py-1 rounded-xl"
+            className="dock-item relative flex flex-col items-center justify-center flex-1 min-w-0 h-full py-1 rounded-xl"
           >
             {active && (
               <motion.div
@@ -42,14 +43,14 @@ export const MobileNavbar = () => {
             )}
             <Icon
               aria-hidden="true"
-              className={`w-5 h-5 relative z-10 transition-colors ${active ? "text-white" : "text-text-muted group-hover:text-white"}`}
+              className="w-5 h-5 relative z-10"
             />
             <span
-              className={`relative z-10 text-[10px] font-medium mt-1 ${active ? "text-white" : "text-text-muted group-hover:text-white"}`}
+              className="relative z-10 text-[10px] font-medium mt-1"
             >
               {label}
             </span>
-          </Link>
+          </WorkspaceLink>
         );
       })}
     </nav>

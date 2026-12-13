@@ -9,6 +9,7 @@ from flask import Flask, jsonify, request, send_file
 from flask_cors import CORS
 from google import genai
 from google.genai import types
+from usage_limits import MinuteBudget, chat_context
 import PyPDF2
 from sklearn.feature_extraction.text import TfidfVectorizer, ENGLISH_STOP_WORDS
 from sklearn.metrics.pairwise import cosine_similarity
@@ -46,14 +47,25 @@ else:
     model_name = None
 
 app = Flask(__name__)
-allowed_origins_env = os.getenv("FRONTEND_ORIGINS", "*")
-if allowed_origins_env == "*":
-    CORS(app, resources={r"/*": {"origins": "*"}})
-else:
-    ALLOWED_ORIGINS = [
-        origin.strip() for origin in allowed_origins_env.split(",") if origin.strip()
-    ]
-    CORS(app, resources={r"/*": {"origins": ALLOWED_ORIGINS}})
+origins = os.getenv("FRONTEND_ORIGINS", "https://match-my-role.vercel.app,http://localhost:8080,http://127.0.0.1:8080")
+allowed_origins = [origin.strip() for origin in origins.split(",") if origin.strip()]
+if "*" in allowed_origins:
+    raise ValueError("FRONTEND_ORIGINS requires explicit origins.")
+CORS(app, resources={r"/*": {"origins": allowed_origins}})
+
+usage_budget = MinuteBudget(int(os.getenv("AI_REQUESTS_PER_MINUTE", "20")),
+                           int(os.getenv("AI_GLOBAL_REQUESTS_PER_MINUTE", "120")))
+
+
+@app.before_request
+def limit_expensive_routes():
+    if request.method == "POST" and request.path in {
+        "/analyze", "/recommendations", "/parse-resume", "/chat", "/skills-analysis", "/cover-letter"
+    }:
+        retry = usage_budget.admit(request.remote_addr or "unknown")
+        if retry:
+            return jsonify(error="Request limit reached. Please retry shortly."), 429, {"Retry-After": str(retry)}
+
 
 MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024
 MAX_RESUME_CHARACTERS = 30000
@@ -618,6 +630,7 @@ Job Description:
 
     prompt += """
 Output constraints:
+- Be concise: at most two short items per list and at most two sentences per prose field.
 - Each rewritten_bullets entry must be a finished resume bullet of at most 40 words, ready for the draft and grounded only in supplied facts.
 - Do not put coaching, questions, bracketed placeholders, example metrics, or X/Y/Z stand-ins into rewrites.
 - Put questions about missing evidence in weak_points. Return an empty rewritten_bullets array if no faithful rewrite is possible.
@@ -996,12 +1009,13 @@ def analyze():
                 score, keyword_coverage, section_scores, missing, resume_text
             )
 
-        ai_payload = get_ai_recommendations(
-            resume_text,
-            job_desc,
-            role_level,
-            years_experience,
-        )
+        if request.form.get("defer_recommendations") == "1":
+            ai_payload = safe_ai_payload("Writing suggestions are being prepared.")
+            ai_payload["status"] = "pending"
+        else:
+            ai_payload = get_ai_recommendations(
+                resume_text, job_desc, role_level, years_experience
+            )
 
         fallback_text = ai_payload.get("message", "")
         if ai_payload.get("status") == "ok":
@@ -1045,6 +1059,14 @@ def analyze():
         if debug_enabled:
             return jsonify({"error": f"Analysis failed: {exc}"}), 500
         return jsonify({"error": "Analysis failed due to an internal error."}), 500
+
+
+@app.post("/recommendations")
+def recommendations():
+    resume, job, level, years, error = validate_request()
+    if error:
+        return error
+    return jsonify(get_ai_recommendations(resume, job, level, years))
 
 
 @app.route("/cover-letter", methods=["POST"])
@@ -1300,8 +1322,10 @@ def chat():
     chat_history = request.form.get("history") or "[]"
     file = request.files.get("resume")
 
-    if not message:
-        return jsonify({"error": "Message is required."}), 400
+    try:
+        history_str = chat_context(message, chat_history)
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400
 
     try:
         resume_text, job_desc, role_level, years_value, error_response = (
@@ -1311,18 +1335,6 @@ def chat():
             return error_response
         years_experience = str(years_value)
         candidate_name = extract_name(resume_text) if resume_text else "the candidate"
-        history_str = ""
-        try:
-            history_data = json.loads(chat_history)
-            if not isinstance(history_data, list):
-                raise ValueError("History must be a list")
-            for m in history_data[-10:]:
-                if not isinstance(m, dict):
-                    continue
-                history_str += f"{m.get('role', 'user')}: {m.get('content', '')}\n"
-        except:
-            pass
-
         prompt = f"""
 You are "The Strategist", an expert technical recruiter and career coach AI assistant.
 You are chatting with {candidate_name}.

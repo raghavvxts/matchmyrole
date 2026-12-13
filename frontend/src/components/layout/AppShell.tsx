@@ -36,8 +36,14 @@ export const AppShell = () => {
       <div className="flex-1 flex flex-col relative z-10 min-w-0 h-full overflow-hidden">
         {!hasDocument && (
           <div className="desk-design"><header>
-            <Link to="/dashboard" aria-label="Dashboard" className="brand"><img src="/app-icon.svg?v=4" alt="" width="24" height="24" />MatchMyRole</Link>
-            <nav aria-label="Workspace"><Link to="/dashboard" aria-current={["/", "/dashboard"].includes(location.pathname) ? "page" : undefined}>Desk</Link><Link to="/builder" aria-current={location.pathname === "/builder" ? "page" : undefined}>Resume builder</Link><AppearancePicker /></nav>
+            <Link to="/dashboard" aria-label="Dashboard" className="brand"><img src="/app-icon.svg?v=4" alt="" width="24" height="24" /><span>MatchMyRole</span></Link>
+            <div className="desk-header-actions">
+              <nav aria-label="Workspace" className="desk-switch">
+                <Link to="/dashboard" aria-current={["/", "/dashboard"].includes(location.pathname) ? "page" : undefined}>Desk</Link>
+                <Link to="/builder" aria-current={location.pathname === "/builder" ? "page" : undefined}>Resume builder</Link>
+              </nav>
+              <AppearancePicker />
+            </div>
           </header></div>
         )}
         {(isReady || parsedResume) && <Topbar />}

@@ -21,7 +21,14 @@ export const chatWithStrategist = async (
     yearsExperience,
   );
   fd.append("message", message);
-  fd.append("history", JSON.stringify(chatHistory));
+  let remaining = 12000 - message.length;
+  const history = [];
+  for (const entry of chatHistory.slice(-10).reverse()) {
+    if (entry.content.length > 4000 || entry.content.length > remaining) break;
+    history.unshift(entry);
+    remaining -= entry.content.length;
+  }
+  fd.append("history", JSON.stringify(history));
 
   const response = await request(`${environment.apiUrl}/chat`, {
     method: "POST",

@@ -21,6 +21,7 @@ export const analyzeResume = async (
     yearsExperience,
   );
 
+  fd.append("defer_recommendations", "1");
   const response = await request(`${environment.apiUrl}/analyze`, {
     method: "POST",
     body: fd,
@@ -66,3 +67,11 @@ export const parseResumeStructural = async (
 
   return data;
 };
+
+export async function writingRecommendations(text: string, job: string, level: string, years: number): Promise<NonNullable<AnalysisResult["ai_recommendations"]>> {
+  const response = await request(`${environment.apiUrl}/recommendations`, {
+    method: "POST", body: resumeFormData(null, text, "text", job, level, years),
+  });
+  if (!response.ok) throw new Error("Writing suggestions are unavailable. Run the review again to retry.");
+  return response.json();
+}

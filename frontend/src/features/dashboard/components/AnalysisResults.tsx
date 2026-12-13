@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { WorkspaceLink } from "../../../components/layout/WorkspaceLink";
 import { useResumeContext } from "../../../contexts/ResumeContext";
 
 export const AnalysisResults = () => {
@@ -8,6 +8,7 @@ export const AnalysisResults = () => {
     resumeText,
     setShowConfigDrawer,
     mode,
+    draftPending,
     setShowStrategist,
     setStrategistQuery,
     setShowResumeModal,
@@ -40,9 +41,14 @@ export const AnalysisResults = () => {
               (audit ? "General resume audit" : "Target job")}
           </p>
         </div>
-        <Link className="btn-primary px-5 py-3" to="/builder">
-          Review & edit resume
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <WorkspaceLink className="btn-primary px-5 py-3" to="/builder">
+            {draftPending ? "Preparing editable draft…" : "Review & edit resume"}
+          </WorkspaceLink>
+          <button className="btn-secondary px-4 py-3" disabled={result.ai_recommendations?.status !== "ok"} onClick={() => setShowResumeModal(true)}>
+            {result.ai_recommendations?.status === "pending" ? "Preparing writing suggestions…" : "View writing suggestions"}
+          </button>
+        </div>
       </header>
       {result.source_text && result.source_text !== resumeText && (
         <div
@@ -82,9 +88,9 @@ export const AnalysisResults = () => {
               </span>
               <p className="text-base leading-relaxed flex-1">{finding}</p>
               <div className="flex flex-wrap gap-3">
-                <Link to="/builder" className="btn-secondary px-4 py-2 text-sm">
+                <WorkspaceLink to="/builder" className="btn-secondary px-4 py-2 text-sm">
                   Edit resume
-                </Link>
+                </WorkspaceLink>
                 <button
                   className="text-sm underline underline-offset-4"
                   onClick={() => discuss(finding)}
@@ -191,12 +197,7 @@ export const AnalysisResults = () => {
               )}
             </div>
           )}
-          <button
-            className="btn-secondary px-4 py-2"
-            onClick={() => setShowResumeModal(true)}
-          >
-            View writing suggestions
-          </button>
+
         </div>
       </details>
     </div>

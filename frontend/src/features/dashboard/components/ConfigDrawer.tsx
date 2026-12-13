@@ -17,8 +17,11 @@ import {
 } from "../../../constants";
 import {
   analyzeResume,
+  writingRecommendations,
   parseResumeStructural,
 } from "../../../services/api/analysis";
+import { generateSkillsAnalysis } from "../../../services/api/skills";
+import { generateCoverLetter } from "../../../services/api/coverLetter";
 import { AnalysisResult } from "../../../types";
 
 export const ConfigDrawer = () => {
@@ -47,9 +50,11 @@ export const ConfigDrawer = () => {
     setResult,
     parsedResume,
     setParsedResume,
+    setDraftPending,
     setParsedTextForModal,
     setSkillsData,
     setLetter,
+    tone,
     setMessages,
     sessionVersion,
     startSession,
@@ -67,6 +72,8 @@ export const ConfigDrawer = () => {
   currentVersion.current = sessionVersion;
   const activeDraft = useRef(parsedResume);
   activeDraft.current = parsedResume;
+  const currentInput = useRef({ resumeText, jobDescription, roleLevel, yearsExperience, file });
+  currentInput.current = { resumeText, jobDescription, roleLevel, yearsExperience, file };
   const fileInputRef = useRef<HTMLInputElement>(null);
   const jdRef = useRef<HTMLTextAreaElement>(null);
   const [dragOver, setDragOver] = React.useState(false);
@@ -116,6 +123,7 @@ export const ConfigDrawer = () => {
       }
     }
     version = startSession();
+    setDraftPending(true);
     setJobDescription(jd);
     setSkillsData(null);
     setLetter("");
@@ -148,7 +156,7 @@ export const ConfigDrawer = () => {
         yearsExperience,
       );
       if (currentVersion.current !== version) return;
-      setResult({
+      const report: AnalysisResult = {
         ...data,
         analysis_mode: mode,
         target_label:
@@ -157,7 +165,8 @@ export const ConfigDrawer = () => {
             : mode === "audit"
               ? "General resume audit"
               : "Custom job description",
-      });
+      };
+      setResult(report);
       if (data.source_text) setResumeText(data.source_text);
       const summary = data.ai_recommendations?.summary_rewrite || "";
       const bullets = data.ai_recommendations?.rewritten_bullets || [];
@@ -170,8 +179,21 @@ export const ConfigDrawer = () => {
       setUploadStatus("complete");
       setLoading(false);
       setShowConfigDrawer(false);
+      let writing: Promise<void> | undefined;
+      if (data.ai_recommendations?.status === "pending" && data.source_text) {
+        const pending = data.ai_recommendations;
+        writing = writingRecommendations(data.source_text, jd, roleLevel, yearsExperience)
+          .catch(() => ({ ...pending, status: "unavailable", message: "Writing suggestions are unavailable. Run the review again to retry." }))
+          .then(recommendations => {
+            if (currentVersion.current !== version) return;
+            setResult({ ...report, ai_recommendations: recommendations, suggestions: recommendations.message || recommendations.strengths.join("\n") });
+            setParsedTextForModal({ name: data.candidate_name || "Candidate", summary: recommendations.summary_rewrite || "", experience: recommendations.rewritten_bullets || [] });
+          });
+      }
       void parsed.then(({ data, error }) => {
-        if (currentVersion.current !== version || activeDraft.current) return;
+        if (currentVersion.current !== version) return;
+        setDraftPending(false);
+        if (activeDraft.current) return;
         if (error) {
           setError(
             error instanceof Error
@@ -183,9 +205,26 @@ export const ConfigDrawer = () => {
         setParsedResume(data);
         if (data.source_text) setResumeText(data.source_text);
       });
+      // Finish the core review before optional model work competes for inference.
+      await Promise.all([parsed, writing]);
+      const source = data.source_text || resumeText;
+      const stillCurrent = () => {
+        const input = currentInput.current;
+        return currentVersion.current === version && input.jobDescription === jd &&
+          input.roleLevel === roleLevel && input.yearsExperience === yearsExperience &&
+          input.file === file && (input.resumeText === source || input.resumeText === resumeText);
+      };
+      if (!stillCurrent()) return;
+      const args = [file, source, source ? "text" : resumeInputMode, jd, roleLevel, yearsExperience] as const;
+      const skills = await generateSkillsAnalysis(...args).catch(() => null);
+      if (!stillCurrent()) return;
+      if (skills) setSkillsData(skills);
+      const cover = await generateCoverLetter(...args, tone).catch(() => "");
+      if (stillCurrent() && cover?.trim()) setLetter(cover);
     } catch (e) {
       if (currentVersion.current !== version) return;
       setError(e instanceof Error ? e.message : "Something went wrong.");
+      setDraftPending(false);
       setShowConfigDrawer(true); // Re-open on error
       setUploadStatus("idle");
       setLoading(false);

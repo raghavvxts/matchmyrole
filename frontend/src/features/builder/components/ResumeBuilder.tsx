@@ -22,6 +22,7 @@ export const ResumeBuilder = () => {
     setSkillsData,
     setLetter,
     setMessages,
+    draftPending,
     error: parseError,
     setShowConfigDrawer,
   } = useResumeContext();
@@ -209,6 +210,7 @@ export const ResumeBuilder = () => {
     parsedResume?.summary || "",
     result?.ai_recommendations?.summary_rewrite || "",
   );
+  if (draftPending && !parsedResume) return <div className="workspace-page" role="status">Preparing your editable draft…</div>;
   if (!parsedResume)
     return (
       <div className="workspace-page builder-empty-page space-y-5">

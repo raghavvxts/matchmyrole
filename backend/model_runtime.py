@@ -26,6 +26,7 @@ class OllamaClient:
             "model": model,
             "messages": [{"role": "user", "content": contents}],
             "stream": False,
+            "keep_alive": os.getenv("OLLAMA_KEEP_ALIVE", "15m"),
             "think": False,
             "options": {"temperature": 0.1, "num_ctx": 8192, "num_predict": 4096},
         }

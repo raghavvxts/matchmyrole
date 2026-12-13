@@ -129,6 +129,7 @@ export const StrategistDrawer = ({
       >
         <input
           aria-label="Message"
+          maxLength={4000}
           className="glass-input p-3 min-w-0 flex-1"
           value={input}
           onChange={(e) => setInput(e.target.value)}

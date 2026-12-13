@@ -1,4 +1,5 @@
 import React from "react";
+import { WorkspaceLink } from "./WorkspaceLink";
 import { Link, useLocation } from "react-router-dom";
 import { LayoutDashboard, FileText, BarChart3, PenTool } from "lucide-react";
 import {
@@ -24,7 +25,7 @@ const NavItem = ({
     (path === "/dashboard" && location.pathname === "/");
 
   return (
-    <Link
+    <WorkspaceLink
       to={path}
       aria-current={active ? "page" : undefined}
       className="workspace-nav-link"
@@ -33,7 +34,7 @@ const NavItem = ({
     >
       <Icon size={17} strokeWidth={1.5} aria-hidden="true" />
       {label}
-    </Link>
+    </WorkspaceLink>
   );
 };
 

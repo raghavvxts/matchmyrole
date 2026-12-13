@@ -1,6 +1,7 @@
 import { AppearancePicker } from "./AppearancePicker";
 import React from "react";
-import { Link, useLocation } from "react-router-dom";
+import { WorkspaceLink } from "./WorkspaceLink";
+import { useLocation } from "react-router-dom";
 import { useResumeContext } from "../../contexts/ResumeContext";
 
 export const Topbar = () => {
@@ -48,12 +49,12 @@ export const Topbar = () => {
           <span className="hidden sm:inline">Change resume / target</span>
         </button>
         {pathname !== "/builder" && (
-          <Link
+          <WorkspaceLink
             to="/builder"
             className="topbar-editor-link btn-primary px-3 py-2 text-sm"
           >
             Edit & export
-          </Link>
+          </WorkspaceLink>
         )}
         <button
           title="Clears the current draft and all saved application versions on this browser"

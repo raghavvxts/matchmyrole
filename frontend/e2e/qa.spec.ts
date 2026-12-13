@@ -64,3 +64,86 @@ test("text analysis, seniority, editable builder, draft recovery and clear", asy
     page.getByRole("button", { name: "Paste Text", exact: true }),
   ).toBeVisible();
 });
+
+for (const first of ["draft", "suggestions"] as const) {
+  test(`review controls unlock independently when ${first} arrives first`, async ({ page }) => {
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await page.emulateMedia({ colorScheme: first === "draft" ? "light" : "dark" });
+    let finishDraft!: () => void;
+    let finishSuggestions!: () => void;
+    const draft = new Promise<void>(resolve => { finishDraft = resolve; });
+    const suggestions = new Promise<void>(resolve => { finishSuggestions = resolve; });
+    await page.route("**/analyze", route => route.fulfill({ json: {
+      score: 80, source_text: resume, missing_keywords: [],
+      ai_recommendations: { status: "pending" },
+    } }));
+    await page.route("**/parse-resume", async route => {
+      await draft;
+      await route.fulfill({ json: { personal_info: { name: "Alex" }, source_text: resume } });
+    });
+    await page.route("**/recommendations", async route => {
+      await suggestions;
+      await route.fulfill({ json: { status: "ok", strengths: [], rewritten_bullets: [] } });
+    });
+    let finishSkills!: () => void;
+    let finishCover!: () => void;
+    const skillsResponse = new Promise<void>(resolve => { finishSkills = resolve; });
+    const coverResponse = new Promise<void>(resolve => { finishCover = resolve; });
+    await page.route("**/skills-analysis", async route => {
+      await skillsResponse;
+      await route.fulfill({ json: { technical: { score: 80, skills: ["React"] } } });
+    });
+    await page.route("**/cover-letter", async route => {
+      await coverResponse;
+      await route.fulfill({ json: { cover_letter: "Dear hiring team," } });
+    });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Paste Text", exact: true }).click();
+    await page.getByLabel("Resume text", { exact: true }).fill(resume);
+    await page.getByRole("button", { name: "Run Analysis" }).click();
+    const pendingDraft = page.getByRole("button", { name: "Preparing editable draft…" });
+    const pendingSuggestions = page.getByRole("button", { name: "Preparing writing suggestions…" });
+    const readyDraft = page.getByRole("link", { name: "Review & edit resume" });
+    const readySuggestions = page.getByRole("button", { name: "View writing suggestions" });
+    await expect(pendingDraft).toBeDisabled();
+    await expect(pendingSuggestions).toBeDisabled();
+    const dock = page.getByRole("navigation", { name: "Primary navigation" });
+    const locked = dock.getByRole("button", { name: "Builder" });
+    await expect(locked).toBeDisabled();
+    const icon = locked.locator("svg");
+    const color = await icon.evaluate(el => getComputedStyle(el).color);
+    await locked.hover({ force: true });
+    await expect(icon).toHaveCSS("color", color);
+    await expect(locked.locator("span")).toHaveCSS("color", color);
+    await locked.click({ force: true });
+    await expect(pendingDraft).toBeVisible();
+    for (const name of ["Skills", "Cover"]) {
+      const button = dock.getByRole("button", { name });
+      await expect(button).toBeDisabled();
+      await button.evaluate(el => el.focus());
+      await expect(button).not.toBeFocused();
+    }
+    if (first === "draft") {
+      finishDraft();
+      await expect(readyDraft).toBeVisible();
+      await expect(pendingSuggestions).toBeDisabled();
+      finishSuggestions();
+    } else {
+      finishSuggestions();
+      await expect(readySuggestions).toBeEnabled();
+      await expect(pendingDraft).toBeDisabled();
+      finishDraft();
+    }
+    await expect(dock.getByRole("link", { name: "Builder" })).toBeVisible();
+    await expect(readyDraft).toBeVisible();
+    await expect(readySuggestions).toBeEnabled();
+    finishSkills();
+    await expect(dock.getByRole("link", { name: "Skills" })).toBeVisible();
+    await expect(dock.getByRole("button", { name: "Cover" })).toBeDisabled();
+    finishCover();
+    const cover = dock.getByRole("link", { name: "Cover" });
+    await cover.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/cover$/);
+  });
+}

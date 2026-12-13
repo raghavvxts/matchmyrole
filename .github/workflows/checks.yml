@@ -18,7 +18,7 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:e2e
   backend:
     runs-on: ubuntu-latest
@@ -36,7 +36,7 @@ jobs:
           key: tectonic-0.17.0-${{ runner.os }}-${{ hashFiles('backend/templates/**/*.tex') }}
       - run: bash build.sh
         working-directory: backend
-      - run: python -m unittest test_app test_exports -v
+      - run: python -m unittest test_app test_exports test_usage_limits -v
         working-directory: backend
         env:
           RUN_TEMPLATE_TESTS: '1'

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-pip install -r requirements.txt
+pip install --require-hashes -r requirements.txt
 mkdir -p .bin
 if ! command -v tectonic >/dev/null 2>&1 && [ ! -x .bin/tectonic ]; then
   archive="$(mktemp)"

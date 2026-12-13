@@ -49,6 +49,8 @@ interface ResumeContextType {
   setFile: (file: File | null) => void;
   resumeText: string;
   setResumeText: (text: string) => void;
+  draftPending: boolean;
+  setDraftPending: (pending: boolean) => void;
   parsedResume: any | null;
   setParsedResume: (data: any) => void;
   parsedTextForModal: { name: string; summary: string; experience: string[] };
@@ -114,7 +116,12 @@ const DRAFT_KEY = "resumaxer-draft-v1";
 const readDraft = () => {
   try {
     const value = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
-    return validSnapshot(value) ? value : {};
+    if (!validSnapshot(value)) return {};
+    if (value.result?.ai_recommendations?.status === "pending") {
+      value.result.ai_recommendations.status = "unavailable";
+      value.result.ai_recommendations.message = "Run the review again to finish writing suggestions.";
+    }
+    return value;
   } catch {
     return {};
   }
@@ -137,7 +144,9 @@ export const ResumeProvider = ({ children }: { children: ReactNode }) => {
   >([]);
   const [sessionVersion, setSessionVersion] = useState(0);
   const sessionCounter = useRef(0);
+  const [draftPending, setDraftPending] = useState(false);
   const startSession = () => {
+    setDraftPending(false);
     cancelRequests();
     const version = ++sessionCounter.current;
     setSessionVersion(version);
@@ -286,6 +295,10 @@ export const ResumeProvider = ({ children }: { children: ReactNode }) => {
     setResumeInputMode("text");
     setResumeText(d.resumeText);
     setParsedResume(d.parsedResume);
+    if (d.result?.ai_recommendations?.status === "pending") {
+      d.result.ai_recommendations.status = "unavailable";
+      d.result.ai_recommendations.message = "Run the review again to finish writing suggestions.";
+    }
     setResult(d.result || null);
     setJobDescriptionState(d.jobDescription || "");
     setRoleLevel(d.roleLevel || "junior");
@@ -477,6 +490,8 @@ export const ResumeProvider = ({ children }: { children: ReactNode }) => {
         setResumeText,
         parsedResume,
         setParsedResume,
+        draftPending,
+        setDraftPending,
         parsedTextForModal,
         setParsedTextForModal,
         result,

@@ -37,10 +37,14 @@ it("keeps the same artwork across navigation and entering the editor", () => {
   expect(screen.queryByRole("link", { name: "Resume Builder" })).toBeNull();
   fireEvent.click(screen.getByRole("link", { name: "Resume builder" }));
   fireEvent.click(screen.getByRole("button", { name: "Start an empty resume" }));
-  for (const name of ["Skills Analysis", "Cover Letter", "Resume Builder"]) {
-    fireEvent.click(screen.getByRole("link", { name }));
-    expect(container.querySelector(".app-background")).toBe(artwork);
+  for (const name of ["Skills Analysis", "Cover Letter"]) {
+    expect(screen.getByRole("button", { name })).toBeDisabled();
   }
+  fireEvent.change(screen.getByLabelText("Name", { exact: true }), { target: { value: "Alex" } });
+  for (const name of ["Skills Analysis", "Cover Letter"]) {
+    expect(screen.getByRole("button", { name })).toBeDisabled();
+  }
+  fireEvent.click(screen.getByRole("link", { name: "Resume Builder" }));
   expect(
     container.querySelector('.app-background'),
   ).toBe(artwork);
