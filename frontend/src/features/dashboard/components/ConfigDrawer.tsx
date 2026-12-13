@@ -8,7 +8,6 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { useResumeContext } from "../../../contexts/ResumeContext";
-import { AILoader } from "../../../components/ui/Shared";
 import {
   COMPANY_TEMPLATES,
   COMPANY_NAMES,
@@ -78,6 +77,8 @@ export const ConfigDrawer = () => {
   const jdRef = useRef<HTMLTextAreaElement>(null);
   const [dragOver, setDragOver] = React.useState(false);
 
+  const [scanStatus, setScanStatus] = React.useState("");
+
   const handleCompanyChange = (company: string) => {
     setSelectedCompany(company);
     const roles = Object.keys(COMPANY_TEMPLATES[company]);
@@ -85,6 +86,7 @@ export const ConfigDrawer = () => {
   };
 
   const handleFile = (f: File) => {
+    if (loading) return;
     if (f.type !== "application/pdf" && (f.type || !/\.pdf$/i.test(f.name))) {
       setError("Only PDF files are accepted.");
       return;
@@ -104,6 +106,10 @@ export const ConfigDrawer = () => {
     }
     if (resumeInputMode === "text" && !resumeText.trim()) {
       setError("Please paste your resume text.");
+      return;
+    }
+    if (resumeInputMode === "text" && resumeText.trim().length > 30000) {
+      setError("Resume exceeds 30,000 characters.");
       return;
     }
     let version = sessionVersion;
@@ -130,19 +136,21 @@ export const ConfigDrawer = () => {
     setMessages([]);
     setParsedResume(null);
     setError("");
+    setScanStatus(jd ? "Checking your resume against the role…" : "Checking resume sections…");
     setLoading(true);
     setResult(null);
     setUploadStatus("reading");
 
     try {
       let localReport: AnalysisResult | undefined;
-      if (!jd && resumeInputMode === "pdf" && file) {
+      if (!jd) {
         // Keep the server parser as a fallback for PDFs or browsers PDF.js cannot read.
         localReport = await import("../../../lib/pdfAudit").then(async ({ auditText, readAuditPdf }) => {
-          const text = await readAuditPdf(file);
+          const text = resumeInputMode === "text" ? resumeText.trim() : file && await readAuditPdf(file);
           return text ? auditText(text, roleLevel, yearsExperience) : undefined;
         }).catch(() => undefined);
         if (currentVersion.current !== version) return;
+        if (!localReport) setScanStatus("Checking your resume on the server…");
       }
       const input = [file, localReport?.source_text || resumeText, localReport ? "text" : resumeInputMode, jd, roleLevel, yearsExperience] as const;
       const parsed = parseResumeStructural(...input).then(
@@ -251,28 +259,11 @@ export const ConfigDrawer = () => {
             className="scan-page"
 
           >
-            {loading && showConfigDrawer ? (
-              <div className="flex-1 flex items-center justify-center">
-                <div>
-                  <AILoader msg="Analyzing your resume. This may take up to 90 seconds." />
-                  <button
-                    className="btn-secondary px-6 py-3"
-                    onClick={() => {
-                      currentVersion.current = startSession();
-                      setLoading(false);
-                      setUploadStatus("idle");
-                    }}
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <>
                 <div className="scan-bar">
                   <span>MatchMyRole</span>
                   <button
                     aria-label="Close scan settings"
+                    disabled={loading}
                     onClick={() => setShowConfigDrawer(false)}
                     className="shrink-0 p-2 rounded-xl text-[#A1A1AA] hover:bg-white/5 hover:text-white transition-all"
                   >
@@ -281,7 +272,7 @@ export const ConfigDrawer = () => {
                 </div>
 
                 <div className="scan-scroll">
-                  <div className="scan-content">
+                  <fieldset className="scan-content min-w-0" disabled={loading}>
                     <header className="scan-heading">
                       <h2>Set up your review.</h2>
                       <p>Choose a resume and the role you want to review it for.</p>
@@ -633,11 +624,19 @@ export const ConfigDrawer = () => {
                       </motion.div>
                     )}
                   </AnimatePresence>
-                </div>
+                </fieldset>
 
                 </div>
                 {/* Sticky Run Analysis footer — always visible, outside scroll area */}
                 <div className="scan-submit">
+                  {loading ? <>
+                    <span role="status" className="mr-auto pr-3 text-sm">{scanStatus}</span>
+                    <button className="btn-secondary" onClick={() => {
+                      currentVersion.current = startSession();
+                      setLoading(false);
+                      setUploadStatus("idle");
+                    }}>Cancel</button>
+                  </> : (
                   <button
                     onClick={handleAnalyze}
                     disabled={
@@ -647,9 +646,8 @@ export const ConfigDrawer = () => {
                   >
                     Run Analysis
                   </button>
+                  )}
                 </div>
-              </>
-            )}
           </motion.div>
         </div>
       )}

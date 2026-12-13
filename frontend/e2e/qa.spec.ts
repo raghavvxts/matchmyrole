@@ -5,27 +5,13 @@ const resume =
 test("text analysis, seniority, editable builder, draft recovery and clear", async ({
   page,
 }) => {
-  await page.route("**/analyze", async (route) => {
-    expect(route.request().postData()).toContain("senior");
-    await route.fulfill({
-      json: {
-        score: 100,
-        candidate_name: "Alex Example",
-        source_text: resume,
-        keyword_coverage: 100,
-        missing_keywords: [],
-        section_scores: {
-          summary: 100,
-          skills: 100,
-          experience: 100,
-          projects: 100,
-          education: 100,
-        },
-        action_plan: ["Review your achievements"],
-        ai_recommendations: { status: "ok", rewritten_bullets: [] },
-      },
-    });
+  const serverAnalyses: string[] = [];
+  await page.route("**/analyze", route => {
+    serverAnalyses.push(route.request().url());
+    return route.abort();
   });
+  await page.route(/\/(recommendations|skills-analysis|cover-letter)$/, route =>
+    route.fulfill({ status: 503, json: { error: "Unavailable" } }));
   await page.route("**/parse-resume", (route) =>
     route.fulfill({
       json: {
@@ -49,6 +35,7 @@ test("text analysis, seniority, editable builder, draft recovery and clear", asy
   await expect(
     page.getByText(/resume completeness/i, { exact: false }),
   ).toBeVisible();
+  expect(serverAnalyses).toEqual([]);
   await page.getByRole("link", { name: "Edit & export", exact: true }).click();
   await page.getByLabel("Name", { exact: true }).fill("Alex Updated");
   await page
@@ -173,4 +160,25 @@ test("default PDF audit opens while all model requests are unavailable", async (
   for (const name of ["Builder", "Skills", "Cover"]) {
     await expect(nav.getByRole("button", { name })).toBeDisabled();
   }
+});
+
+test("a pending role comparison keeps the form visible and can be cancelled", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  let release!: () => void;
+  const pending = new Promise<void>(resolve => { release = resolve; });
+  await page.route(/\/(analyze|parse-resume)$/, async route => {
+    await pending;
+    await route.fulfill({ json: {} }).catch(() => {});
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Paste Text" }).click();
+  await page.getByLabel("Resume text", { exact: true }).fill(resume);
+  await page.getByRole("button", { name: /example roles/i }).click();
+  await page.getByRole("button", { name: "Run Analysis" }).click();
+  await expect(page.getByRole("status")).toContainText("Checking your resume against the role");
+  await expect(page.getByLabel("Resume text", { exact: true })).toBeDisabled();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  release();
+  await expect(page.getByLabel("Resume text", { exact: true })).toHaveValue(resume);
+  await expect(page.getByRole("button", { name: "Run Analysis" })).toBeEnabled();
 });

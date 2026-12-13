@@ -157,3 +157,4 @@
     align-self: end;
   }
 }
+.scan-submit [role="status"] + button { width:auto; min-width:0; flex:none; }
