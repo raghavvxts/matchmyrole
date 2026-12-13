@@ -4,8 +4,11 @@ from pathlib import Path
 
 from flask import Flask, jsonify, request
 
-sys.path.insert(0, str(Path(__file__).parent))
-import handlers
+shared = Path(__file__).resolve().parent
+if not (shared / "app.py").is_file():
+    shared = shared.parents[1] / "backend"
+sys.path.insert(0, str(shared))
+import app as handlers
 
 
 def scan_function(operation):

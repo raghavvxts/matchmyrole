@@ -1,6 +1,6 @@
 {
   "name": "matchmyrole",
-  "description": "MatchMyRole \u2014 resume analysis, editing, and PDF export",
+  "description": "MatchMyRole — resume analysis, editing, and PDF export",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -13,7 +13,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "vercel-build": "cp ../backend/app.py ../backend/parsing_safeguards.py ../backend/usage_limits.py scan_backend/ && npm run build"
   },
   "dependencies": {
     "framer-motion": "^12.42.2",
