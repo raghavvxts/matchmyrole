@@ -1,3 +1,4 @@
+import { scanRequest } from "./scanRequest";
 import { resumeFormData } from "./resumeFormData";
 import { request } from "./request";
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -52,10 +53,7 @@ export const parseResumeStructural = async (
     yearsExperience,
   );
 
-  const response = await request(`${environment.apiUrl}/parse-resume`, {
-    method: "POST",
-    body: fd,
-  });
+  const response = await scanRequest("parse-resume", fd);
 
   if (!response.ok) {
     const data = await response.json().catch(() => null);

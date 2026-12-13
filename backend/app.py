@@ -11,8 +11,6 @@ from google import genai
 from google.genai import types
 from usage_limits import MinuteBudget, chat_context
 import PyPDF2
-from sklearn.feature_extraction.text import TfidfVectorizer, ENGLISH_STOP_WORDS
-from sklearn.metrics.pairwise import cosine_similarity
 
 # Load env
 load_dotenv()
@@ -156,7 +154,6 @@ STOPWORDS = {
     "position",
 }
 
-STOPWORDS.update(ENGLISH_STOP_WORDS)
 
 TOKEN_SYNONYMS = {
     "js": "javascript",
@@ -204,6 +201,9 @@ def normalize_token(token):
 
 # Similarity score
 def calculate_similarity(resume, job_desc):
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.metrics.pairwise import cosine_similarity
+
     text = [resume, job_desc]
     try:
         tfidf = TfidfVectorizer(
@@ -219,11 +219,13 @@ def calculate_similarity(resume, job_desc):
 
 # Keyword extraction
 def extract_keyword_tokens(text):
+    from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
+
     tokens = re.findall(r"[a-zA-Z][a-zA-Z0-9+#.-]{1,}", text.lower())
     cleaned = []
     for token in tokens:
         normalized = normalize_token(token)
-        if normalized and normalized not in STOPWORDS:
+        if normalized and normalized not in STOPWORDS and normalized not in ENGLISH_STOP_WORDS:
             cleaned.append(normalized)
     return cleaned
 

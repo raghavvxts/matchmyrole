@@ -1,7 +1,6 @@
+import { scanRequest } from "./scanRequest";
 import { resumeFormData } from "./resumeFormData";
-import { request } from "./request";
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { environment } from "../../config/environment";
 
 export const generateSkillsAnalysis = async (
   file: File | null,
@@ -20,10 +19,7 @@ export const generateSkillsAnalysis = async (
     yearsExperience,
   );
 
-  const response = await request(`${environment.apiUrl}/skills-analysis`, {
-    method: "POST",
-    body: fd,
-  });
+  const response = await scanRequest("skills-analysis", fd);
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => null);

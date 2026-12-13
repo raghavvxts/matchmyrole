@@ -4,6 +4,9 @@ import path from "path";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
+  define: {
+    "import.meta.env.VITE_VERCEL_SCAN": JSON.stringify(Boolean(process.env.VERCEL && process.env.GEMINI_API_KEY)),
+  },
   server: {
     host: "127.0.0.1",
     port: 8080,

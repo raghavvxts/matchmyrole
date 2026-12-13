@@ -1,6 +1,5 @@
+import { scanRequest } from "./scanRequest";
 import { resumeFormData } from "./resumeFormData";
-import { request } from "./request";
-import { environment } from "../../config/environment";
 
 export const generateCoverLetter = async (
   file: File | null,
@@ -21,10 +20,7 @@ export const generateCoverLetter = async (
   );
   fd.append("tone", tone);
 
-  const response = await request(`${environment.apiUrl}/cover-letter`, {
-    method: "POST",
-    body: fd,
-  });
+  const response = await scanRequest("cover-letter", fd);
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => null);

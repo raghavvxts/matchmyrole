@@ -148,7 +148,7 @@ test("default PDF audit opens while all model requests are unavailable", async (
   });
   await page.setViewportSize({ width: 402, height: 874 });
   await page.goto("/");
-  await page.getByLabel("Choose a resume PDF").setInputFiles("../resume.pdf");
+  await page.getByLabel("Choose a resume PDF").setInputFiles("e2e/fixtures/general-audit.pdf");
   await page.getByRole("button", { name: "Run Analysis" }).click();
   await expect(page.getByRole("heading", { name: "Analysis Report" })).toBeVisible();
   const score = page.getByRole("region", { name: "Score summary" });
