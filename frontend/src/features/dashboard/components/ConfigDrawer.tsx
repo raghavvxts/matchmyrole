@@ -179,10 +179,9 @@ export const ConfigDrawer = () => {
       setUploadStatus("complete");
       setLoading(false);
       setShowConfigDrawer(false);
-      let writing: Promise<void> | undefined;
       if (data.ai_recommendations?.status === "pending" && data.source_text) {
         const pending = data.ai_recommendations;
-        writing = writingRecommendations(data.source_text, jd, roleLevel, yearsExperience)
+        void writingRecommendations(data.source_text, jd, roleLevel, yearsExperience)
           .catch(() => ({ ...pending, status: "unavailable", message: "Writing suggestions are unavailable. Run the review again to retry." }))
           .then(recommendations => {
             if (currentVersion.current !== version) return;
@@ -205,8 +204,6 @@ export const ConfigDrawer = () => {
         setParsedResume(data);
         if (data.source_text) setResumeText(data.source_text);
       });
-      // Finish the core review before optional model work competes for inference.
-      await Promise.all([parsed, writing]);
       const source = data.source_text || resumeText;
       const stillCurrent = () => {
         const input = currentInput.current;
@@ -214,13 +211,15 @@ export const ConfigDrawer = () => {
           input.roleLevel === roleLevel && input.yearsExperience === yearsExperience &&
           input.file === file && (input.resumeText === source || input.resumeText === resumeText);
       };
-      if (!stillCurrent()) return;
       const args = [file, source, source ? "text" : resumeInputMode, jd, roleLevel, yearsExperience] as const;
-      const skills = await generateSkillsAnalysis(...args).catch(() => null);
-      if (!stillCurrent()) return;
-      if (skills) setSkillsData(skills);
-      const cover = await generateCoverLetter(...args, tone).catch(() => "");
-      if (stillCurrent() && cover?.trim()) setLetter(cover);
+      await Promise.allSettled([
+        generateSkillsAnalysis(...args).then(skills => {
+          if (stillCurrent() && skills) setSkillsData(skills);
+        }),
+        generateCoverLetter(...args, tone).then(cover => {
+          if (stillCurrent() && cover?.trim()) setLetter(cover);
+        }),
+      ]);
     } catch (e) {
       if (currentVersion.current !== version) return;
       setError(e instanceof Error ? e.message : "Something went wrong.");

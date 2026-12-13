@@ -124,11 +124,17 @@ for (const first of ["draft", "suggestions"] as const) {
       await expect(button).not.toBeFocused();
     }
     if (first === "draft") {
+      finishCover();
+      await expect(dock.getByRole("link", { name: "Cover" })).toBeVisible();
+      await expect(dock.getByRole("button", { name: "Skills" })).toBeDisabled();
       finishDraft();
       await expect(readyDraft).toBeVisible();
       await expect(pendingSuggestions).toBeDisabled();
       finishSuggestions();
     } else {
+      finishSkills();
+      await expect(dock.getByRole("link", { name: "Skills" })).toBeVisible();
+      await expect(dock.getByRole("button", { name: "Cover" })).toBeDisabled();
       finishSuggestions();
       await expect(readySuggestions).toBeEnabled();
       await expect(pendingDraft).toBeDisabled();
@@ -137,10 +143,9 @@ for (const first of ["draft", "suggestions"] as const) {
     await expect(dock.getByRole("link", { name: "Builder" })).toBeVisible();
     await expect(readyDraft).toBeVisible();
     await expect(readySuggestions).toBeEnabled();
-    finishSkills();
+    if (first === "draft") finishSkills();
+    else finishCover();
     await expect(dock.getByRole("link", { name: "Skills" })).toBeVisible();
-    await expect(dock.getByRole("button", { name: "Cover" })).toBeDisabled();
-    finishCover();
     const cover = dock.getByRole("link", { name: "Cover" });
     await cover.focus();
     await page.keyboard.press("Enter");
