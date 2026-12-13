@@ -79,7 +79,7 @@ for (const first of ["draft", "suggestions"] as const) {
     } }));
     await page.route("**/parse-resume", async route => {
       await draft;
-      await route.fulfill({ json: { personal_info: { name: "Alex" }, source_text: resume } });
+      await route.fulfill({ json: { personal_info: { name: "Alex" }, source_text: resume.replaceAll("\n", "\r\n") } });
     });
     await page.route("**/recommendations", async route => {
       await suggestions;

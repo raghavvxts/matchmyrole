@@ -184,6 +184,7 @@ export const ConfigDrawer = () => {
             setParsedTextForModal({ name: data.candidate_name || "Candidate", summary: recommendations.summary_rewrite || "", experience: recommendations.rewritten_bullets || [] });
           });
       }
+      const source = data.source_text || resumeText;
       void parsed.then(({ data, error }) => {
         if (currentVersion.current !== version) return;
         setDraftPending(false);
@@ -197,9 +198,8 @@ export const ConfigDrawer = () => {
           return;
         }
         setParsedResume(data);
-        if (data.source_text) setResumeText(data.source_text);
+        if (!source && data.source_text) setResumeText(data.source_text);
       });
-      const source = data.source_text || resumeText;
       const stillCurrent = () => {
         const input = currentInput.current;
         return currentVersion.current === version && input.jobDescription === jd &&
