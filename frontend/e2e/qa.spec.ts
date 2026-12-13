@@ -152,3 +152,25 @@ for (const first of ["draft", "suggestions"] as const) {
     await expect(page).toHaveURL(/\/cover$/);
   });
 }
+
+test("default PDF audit opens while all model requests are unavailable", async ({ page }) => {
+  const paths: string[] = [];
+  await page.route(/\/(analyze|parse-resume|recommendations|skills-analysis|cover-letter)$/, async route => {
+    paths.push(new URL(route.request().url()).pathname.split("/").pop()!);
+    await route.fulfill({ status: 503, json: { error: "Backend starting" } });
+  });
+  await page.setViewportSize({ width: 402, height: 874 });
+  await page.goto("/");
+  await page.getByLabel("Choose a resume PDF").setInputFiles("../resume.pdf");
+  await page.getByRole("button", { name: "Run Analysis" }).click();
+  await expect(page.getByRole("heading", { name: "Analysis Report" })).toBeVisible();
+  const score = page.getByRole("region", { name: "Score summary" });
+  await expect(score).toContainText("75 / 100");
+  await expect(score).toContainText("80%");
+  await expect.poll(() => paths.length).toBe(4);
+  expect(paths.sort()).toEqual(["cover-letter", "parse-resume", "recommendations", "skills-analysis"]);
+  const nav = page.getByRole("navigation", { name: "Primary navigation" });
+  for (const name of ["Builder", "Skills", "Cover"]) {
+    await expect(nav.getByRole("button", { name })).toBeDisabled();
+  }
+});

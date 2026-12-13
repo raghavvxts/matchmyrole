@@ -135,26 +135,21 @@ export const ConfigDrawer = () => {
     setUploadStatus("reading");
 
     try {
-      // Parsing and analysis are independent; overlap their network/provider latency.
-      const parsed = parseResumeStructural(
-        file,
-        resumeText,
-        resumeInputMode,
-        jd,
-        roleLevel,
-        yearsExperience,
-      ).then(
+      let localReport: AnalysisResult | undefined;
+      if (!jd && resumeInputMode === "pdf" && file) {
+        // Keep the server parser as a fallback for PDFs or browsers PDF.js cannot read.
+        localReport = await import("../../../lib/pdfAudit").then(async ({ auditText, readAuditPdf }) => {
+          const text = await readAuditPdf(file);
+          return text ? auditText(text, roleLevel, yearsExperience) : undefined;
+        }).catch(() => undefined);
+        if (currentVersion.current !== version) return;
+      }
+      const input = [file, localReport?.source_text || resumeText, localReport ? "text" : resumeInputMode, jd, roleLevel, yearsExperience] as const;
+      const parsed = parseResumeStructural(...input).then(
         (data) => ({ data, error: null }),
         (error) => ({ data: null, error }),
       );
-      const data = await analyzeResume(
-        file,
-        resumeText,
-        resumeInputMode,
-        jd,
-        roleLevel,
-        yearsExperience,
-      );
+      const data = localReport || await analyzeResume(...input);
       if (currentVersion.current !== version) return;
       const report: AnalysisResult = {
         ...data,
