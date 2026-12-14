@@ -33,7 +33,7 @@ test("text analysis, seniority, editable builder, draft recovery and clear", asy
     page.getByRole("heading", { name: "Analysis Report" }),
   ).toBeVisible();
   await expect(
-    page.getByText(/resume completeness/i, { exact: false }),
+    page.getByText(/ats readiness score/i, { exact: false }),
   ).toBeVisible();
   expect(serverAnalyses).toEqual([]);
   await page.getByRole("link", { name: "Edit & export", exact: true }).click();

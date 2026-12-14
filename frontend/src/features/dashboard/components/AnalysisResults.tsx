@@ -123,7 +123,7 @@ export const AnalysisResults = () => {
       >
         <div className="p-5">
           <p className="text-sm text-text-secondary">
-            {audit ? "Resume completeness" : "Text similarity estimate"}
+            {audit ? "ATS readiness score" : "ATS job-match score"}
           </p>
           <p className="text-3xl font-semibold mt-2">
             {Math.round(result.score)}
@@ -143,8 +143,10 @@ export const AnalysisResults = () => {
         </div>
       </section>
       <p className="text-sm text-text-secondary">
-        Scores describe the text in this resume. They do not measure your actual
-        proficiency or predict hiring outcomes.
+        {audit
+          ? "Estimated from resume completeness, section coverage and measurable achievements."
+          : "Estimated from text similarity to the target job description."}{" "}
+        Actual ATS scoring varies by employer.
       </p>
       <details className="glass-card p-5">
         <summary className="cursor-pointer font-semibold">
