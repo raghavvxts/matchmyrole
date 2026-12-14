@@ -44,3 +44,11 @@ The interactive review returns deterministic scores before the writing suggestio
 Render uses one Gunicorn worker. The process shares a per-minute budget across model routes (20 requests per peer address and 120 total by default). The peer is the socket address; behind a proxy, several users may share that budget. For multi-worker or multi-instance deployments, apply shared rate limiting at trusted ingress or in a shared store. Infrastructure and provider spending limits must be configured separately.
 
 Edit direct dependencies in `requirements.in`. Regenerate the hashed lock with `uv pip compile requirements.in --universal --python-version 3.10 --generate-hashes -o requirements.txt` and run the backend tests before shipping. Deploy the backend before the frontend so the new recommendations endpoint is available. The Render Blueprint sets the production frontend origin; independently managed Render services need the same environment value.
+
+## GitHub connection
+
+Render service resumex-backend is linked to https://github.com/raghavvxts/matchmyrole on branch main. The dashboard was checked on 14 December 2026 and Auto-Deploy is set to On Commit.
+
+The service root directory is backend. Changes outside backend do not trigger a service deployment. This explains why documentation-only commits at the repository root and frontend-only commits can leave Render's deployed revision behind main.
+
+Service dashboard: https://dashboard.render.com/web/srv-d9f20s61a83c73dauhp0

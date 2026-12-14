@@ -69,7 +69,7 @@ Owner requested free hosting/inference. Ask before paid plans, billing changes o
 
 Production follows GitHub main. Vercel root directory must be frontend with sibling backend files available during vercel-build. Python functions use frontend/.python-version, currently 3.12, and frontend/requirements.txt. frontend/vercel.json excludes /api from the SPA rewrite, includes scan_backend in function bundles and sets maxDuration to 90 seconds.
 
-Render configuration is render.yaml, rootDir backend, free plan, Ohio region, one Gunicorn worker/four threads. Configured Python is 3.10.12; CI uses 3.12. Build runs backend/build.sh to install hashed requirements, pinned Tectonic and cached template packages. Actual Render dashboard settings need verification against the Blueprint.
+Render configuration is render.yaml, rootDir backend, free plan, Ohio region, one Gunicorn worker/four threads. Configured Python is 3.10.12; CI uses 3.12. Build runs backend/build.sh to install hashed requirements, pinned Tectonic and cached template packages. Render dashboard was verified on 14 December 2026 against these build/start settings. Service ID is srv-d9f20s61a83c73dauhp0 and workspace ID is tea-d70nora4d50c73eo0lvg. Source is raghavvxts/matchmyrole, branch main, Auto-Deploy On Commit. The backend root filter means frontend/root-only commits do not trigger a backend deployment.
 
 Verify the exact commit's Vercel deployment and public-domain assignment, then test the live UI. A successful push or preview does not verify production. Avoid repeated redeployments during tests of old open tabs. A temporary preview automation bypass created during validation was revoked. The historical vercel-scan-functions branch may still exist.
 
@@ -153,7 +153,7 @@ Owner prefers concise, direct answers, the smallest complete change and proporti
 12. Open tabs can retain older code during deployment. Reload can lose sessions when autosave is off. Preserve user work during recovery.
 13. Local draft/backup storage has no cross-device sync. Clearing browser data loses local work.
 14. Earlier architecture/API/deployment docs and README version badges predate this migration. Prefer current code plus this handoff for routing/runtime details.
-15. Cloudflare's security-audit skill was installed and a focused review was performed. The full multi-agent workflow/external dependency advisory lookup was not executed. Provider budgets, Render dashboard settings and complete advisory status remain incompletely verified.
+15. Cloudflare's security-audit skill was installed and a focused review was performed. The full multi-agent workflow/external dependency advisory lookup was not executed. Provider budgets and complete advisory status remain incompletely verified. Render repository/build/start/auto-deploy settings were subsequently inspected on 14 December 2026.
 
 ## Security and privacy work
 
