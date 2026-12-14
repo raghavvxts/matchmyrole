@@ -1,7 +1,7 @@
 import { environment } from "../../config/environment";
 import { request } from "./request";
 
-type Operation = "parse-resume" | "skills-analysis" | "cover-letter";
+type Operation = "parse-resume" | "skills-analysis" | "cover-letter" | "chat";
 
 export async function scanRequest(operation: Operation, body: FormData) {
   if (environment.vercelScan) {

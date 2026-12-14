@@ -25,6 +25,12 @@ export const StrategistDrawer = ({
   } = useResumeContext();
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [failedQuestion, setFailedQuestion] = useState("");
+  const endOfMessages = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (isOpen) endOfMessages.current?.scrollIntoView?.({ block: "nearest" });
+  }, [isOpen, messages, loading, error]);
   const activeVersion = useRef(sessionVersion);
   activeVersion.current = sessionVersion;
   const inFlight = useRef(false);
@@ -34,21 +40,26 @@ export const StrategistDrawer = ({
   }, [isOpen, initialQuery]);
   useEffect(() => {
     setInput("");
+    setError("");
+    setFailedQuestion("");
     setLoading(false);
     inFlight.current = false;
   }, [sessionVersion]);
-  const send = async () => {
-    if (!input.trim() || inFlight.current) return;
-    const text = input.trim(),
+  const send = async (retryQuestion?: string) => {
+    const question = retryQuestion || input.trim();
+    if (!question || inFlight.current) return;
+    const text = question,
       version = sessionVersion;
     inFlight.current = true;
     setLoading(true);
-    setInput("");
-    const history = messages.map((m) => ({
+    setError("");
+    if (!retryQuestion) setInput("");
+    const historyMessages = retryQuestion ? messages.slice(0, -1) : messages;
+    const history = historyMessages.map((m) => ({
       role: m.sender === "ai" ? "assistant" : "user",
       content: m.text,
     }));
-    setMessages((prev) => [...prev, { sender: "user", text }]);
+    if (!retryQuestion) setMessages((prev) => [...prev, { sender: "user", text }]);
     try {
       const reply = await chatWithStrategist(
         file,
@@ -63,14 +74,10 @@ export const StrategistDrawer = ({
       if (activeVersion.current === version)
         setMessages((prev) => [...prev, { sender: "ai", text: reply }]);
     } catch (e) {
-      if (activeVersion.current === version)
-        setMessages((prev) => [
-          ...prev,
-          {
-            sender: "ai",
-            text: e instanceof Error ? e.message : "Chat failed. Please retry.",
-          },
-        ]);
+      if (activeVersion.current === version) {
+        setError(e instanceof Error ? e.message : "Chat failed. Please retry.");
+        setFailedQuestion(text);
+      }
     } finally {
       if (activeVersion.current === version) {
         setLoading(false);
@@ -102,10 +109,14 @@ export const StrategistDrawer = ({
         aria-live="polite"
       >
         {messages.length === 0 && (
-          <p>
-            Ask about your resume or target role. Check suggested facts before
-            using them.
-          </p>
+          <div className="space-y-3">
+            <p>Ask about your resume or target role. Check suggested facts before using them.</p>
+            {["What should I improve first?", "Help me rewrite my summary using only my experience.", "Which job requirements need stronger evidence?"].map(question => (
+              <button key={question} type="button" className="btn-secondary px-3 py-2 text-left text-sm w-full" onClick={() => setInput(question)}>
+                {question}
+              </button>
+            ))}
+          </div>
         )}
         {messages.map((m, i) => (
           <div
@@ -119,6 +130,11 @@ export const StrategistDrawer = ({
           </div>
         ))}
         {loading && <p role="status">Preparing a reply…</p>}
+        {error && <div role="alert" className="space-y-2">
+          <p>{error}</p>
+          <button type="button" disabled={loading} className="btn-secondary px-3 py-2" onClick={() => void send(failedQuestion)}>Retry last question</button>
+        </div>}
+        <div ref={endOfMessages} />
       </div>
       <form
         className="p-4 flex gap-2 border-t border-white/15"

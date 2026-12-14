@@ -1,6 +1,5 @@
 import { resumeFormData } from "./resumeFormData";
-import { request } from "./request";
-import { environment } from "../../config/environment";
+import { scanRequest } from "./scanRequest";
 
 export const chatWithStrategist = async (
   file: File | null,
@@ -12,6 +11,8 @@ export const chatWithStrategist = async (
   roleLevel: string,
   yearsExperience: number,
 ): Promise<string> => {
+  const text = message.trim();
+  if (!text || text.length > 4000) throw new Error("Enter a message of 1 to 4,000 characters.");
   const fd = resumeFormData(
     file,
     resumeText,
@@ -20,8 +21,8 @@ export const chatWithStrategist = async (
     roleLevel,
     yearsExperience,
   );
-  fd.append("message", message);
-  let remaining = 12000 - message.length;
+  fd.append("message", text);
+  let remaining = 12000 - text.length;
   const history = [];
   for (const entry of chatHistory.slice(-10).reverse()) {
     if (entry.content.length > 4000 || entry.content.length > remaining) break;
@@ -30,10 +31,7 @@ export const chatWithStrategist = async (
   }
   fd.append("history", JSON.stringify(history));
 
-  const response = await request(`${environment.apiUrl}/chat`, {
-    method: "POST",
-    body: fd,
-  });
+  const response = await scanRequest("chat", fd);
 
   if (!response.ok) {
     const data = await response.json().catch(() => null);
@@ -43,5 +41,6 @@ export const chatWithStrategist = async (
   const data = await response.json();
   if (data.error) throw new Error(data.error);
 
+  if (typeof data.reply !== "string" || !data.reply.trim()) throw new Error("The assistant returned an empty reply. Please retry.");
   return data.reply;
 };

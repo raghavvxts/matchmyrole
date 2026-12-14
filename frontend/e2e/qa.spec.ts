@@ -182,3 +182,31 @@ test("a pending role comparison keeps the form visible and can be cancelled", as
   await expect(page.getByLabel("Resume text", { exact: true })).toHaveValue(resume);
   await expect(page.getByRole("button", { name: "Run Analysis" })).toBeEnabled();
 });
+
+test("assistant retry preserves the question and excludes errors from model history", async ({ page }) => {
+  const requests: string[] = [];
+  await page.route("**/chat", route => {
+    const raw = route.request().postData() || "";
+    requests.push(raw);
+    return route.fulfill(requests.length === 1
+      ? { status: 503, json: { error: "Assistant temporarily unavailable" } }
+      : { json: { reply: "Your resume lists React. Describe the project where you used it." } });
+  });
+  await page.goto("/");
+  await page.evaluate(text => localStorage.setItem("resumaxer-draft-v1", JSON.stringify({
+    resumeText: text,
+    result: { score: 80, missing_keywords: [], action_plan: ["Explain React experience"] },
+  })), resume);
+  await page.reload();
+  await page.getByRole("button", { name: "Get guidance" }).click();
+  const dialog = page.getByRole("dialog", { name: "Resume assistant" });
+  const message = "How can I describe my React experience?";
+  await dialog.getByRole("textbox", { name: "Message" }).fill(message);
+  await dialog.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(dialog.getByRole("alert")).toContainText("Assistant temporarily unavailable");
+  await dialog.getByRole("button", { name: "Retry last question" }).click();
+  await expect(dialog.getByText("Your resume lists React. Describe the project where you used it.")).toBeVisible();
+  await expect(dialog.locator(".whitespace-pre-wrap").filter({ hasText: message })).toHaveCount(1);
+  expect(requests).toHaveLength(2);
+  expect(requests[1]).not.toContain("Assistant temporarily unavailable");
+});

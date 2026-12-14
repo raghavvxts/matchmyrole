@@ -1,4 +1,4 @@
-"""Expose only the three scan operations from the shared Flask implementation."""
+"""Expose the model operations from the shared Flask implementation."""
 import sys
 from pathlib import Path
 
@@ -19,6 +19,7 @@ def scan_function(operation):
         "parse-resume": "parse_resume",
         "skills-analysis": "analyze_skills",
         "cover-letter": "generate_cover_letter",
+        "chat": "chat",
     }[operation]]
 
     @app.post(path)
