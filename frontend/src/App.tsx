@@ -7,11 +7,8 @@ import { DashboardPage } from "./features/dashboard/components/DashboardPage.tsx
 import { ResumeProvider } from "./contexts/ResumeContext";
 import { InteractionProvider } from "./contexts/InteractionContext";
 
-const ResumeBuilder = lazy(() =>
-  import("./features/builder/components/ResumeBuilder").then((m) => ({
-    default: m.ResumeBuilder,
-  })),
-);
+import { ResumeBuilder } from "./features/builder/components/ResumeBuilder";
+
 const CoverLetterView = lazy(() =>
   import("./features/cover-letter/components/CoverLetterView").then((m) => ({
     default: m.CoverLetterView,

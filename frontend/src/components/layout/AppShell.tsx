@@ -1,3 +1,4 @@
+import { WorkspacePageBoundary } from "./WorkspacePageBoundary";
 import { AppearancePicker } from "./AppearancePicker";
 import React from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
@@ -16,6 +17,7 @@ export const AppShell = () => {
     if (mainRef.current) mainRef.current.scrollTop = 0;
   }, [location.pathname]);
   const {
+    exportBackup,
     file,
     isReady,
     parsedResume,
@@ -53,6 +55,7 @@ export const AppShell = () => {
           id="main-content"
           className="app-main flex-1 min-h-0 relative overflow-y-auto"
         >
+          <WorkspacePageBoundary key={location.pathname} exportBackup={exportBackup}>
           <React.Suspense
             fallback={
               <p role="status" className="p-6 text-text-secondary">
@@ -62,6 +65,7 @@ export const AppShell = () => {
           >
             <Outlet />
           </React.Suspense>
+          </WorkspacePageBoundary>
         </main>
       </div>
 

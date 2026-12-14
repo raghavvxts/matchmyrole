@@ -1,4 +1,5 @@
 import React from "react";
+import { WorkspacePageBoundary } from "../components/layout/WorkspacePageBoundary";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
@@ -50,3 +51,21 @@ it("keeps the same artwork across navigation and entering the editor", () => {
   ).toBe(artwork);
   expect(screen.queryByRole("link", { name: "Edit & export" })).toBeNull();
 });
+
+it("keeps navigation and recovery controls available when a workspace page crashes", () => {
+  const { getByRole } = render(
+    <MemoryRouter>
+      <WorkspacePageBoundary exportBackup={() => '{"resumeText":"Original resume"}'}>
+        <BrokenPage />
+      </WorkspacePageBoundary>
+    </MemoryRouter>,
+  );
+  expect(getByRole("alert")).toHaveTextContent("Your current resume is still available");
+  expect(getByRole("button", { name: "Try again" })).toBeEnabled();
+  expect(getByRole("button", { name: "Download backup" })).toBeEnabled();
+  expect(getByRole("link", { name: "Return to Desk" })).toHaveAttribute("href", "/dashboard");
+});
+
+function BrokenPage(): React.ReactNode {
+  throw new Error("Page chunk could not load");
+}
