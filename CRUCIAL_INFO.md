@@ -4,11 +4,11 @@ Last reviewed 14 December 2026, Asia/Kolkata. Prepared for an agent resuming wit
 
 ## Owner, product and accounts
 
-Owner is Raghav Vats. Product is **MatchMyRole**. The repository retains the historical name **resumex**. Earlier names include Resumaxer. EraseAI belongs to another project; that branding request was withdrawn.
+Owner is Raghav Vats. Product is **MatchMyRole**. The GitHub repository is **matchmyrole**, renamed from **resumex**. The original local checkout folder may still be named resumex. Earlier names include Resumaxer. EraseAI belongs to another project; that branding request was withdrawn.
 
 | Platform | Account and identifiers | Verification |
 | --- | --- | --- |
-| GitHub | raghavvxts, https://github.com/raghavvxts/resumex | Verified through CLI. Primary login email unavailable through the authenticated API |
+| GitHub | raghavvxts, https://github.com/raghavvxts/matchmyrole | Verified through CLI. Primary login email unavailable through the authenticated API |
 | Vercel | vatsraghav06@gmail.com, username raghavvxts, workspace raghavvxts-projects | Verified through CLI |
 | Vercel team | team_ICUMuL8xA7m7uo6t1sehgFV6 | Verified hosting team ID |
 | Vercel project | matchmyrole, prj_uuRT1lizgPVEzfWcNiYTjjPeyFhp, Hobby plan | Verified. Root directory frontend, Node 24.x |
@@ -18,6 +18,8 @@ Owner is Raghav Vats. Product is **MatchMyRole**. The repository retains the his
 | Academic team | PE-B37-38, batch 37–48, instructor Pawan Kumar | Owner-provided. Separate from hosting team ID |
 
 Account identifiers are included at the owner's explicit request. Credentials, keys, tokens, cookies and personal resume data stay outside Git. Original Mac authentication does not transfer to a clone. GitHub login email was not independently verified.
+
+GitHub repository renamed to matchmyrole on 14 December 2026. Local origin now uses the new URL. Historical commit links may still use the old redirected path. Render service identifiers retain their configured names.
 
 Production is https://match-my-role.vercel.app. Old https://resumaxer.vercel.app redirects to the new origin except /legacy-backup.html, retained to recover old browser-local drafts. matchmyrole.vercel.app belonged to another account according to the earlier Vercel check.
 
@@ -75,8 +77,8 @@ Verify the exact commit's Vercel deployment and public-domain assignment, then t
 
 Use Node 24 and Python 3.12 for development/testing. Render's Python 3.10 configuration remains a compatibility consideration.
 
-    git clone https://github.com/raghavvxts/resumex.git
-    cd resumex
+    git clone https://github.com/raghavvxts/matchmyrole.git
+    cd matchmyrole
     python3.12 -m venv .venv
     .venv/bin/pip install --require-hashes -r backend/requirements.txt
     cp backend/.env.example backend/.env
