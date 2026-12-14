@@ -1,6 +1,6 @@
 # MatchMyRole project handoff
 
-Last reviewed 14 December 2026, Asia/Kolkata. Prepared for an agent resuming without the original chat. Application code was last changed in commit 7132ad0. Inspect the current checkout and deployment before changing anything. Timing samples below describe individual runs.
+Last reviewed 14 December 2026, Asia/Kolkata. Prepared for an agent resuming without the original chat. Latest verified application change is fe995a7, the native dropdown pill styling fix. Render last verified live revision is 6793626. Inspect the current checkout and deployment before changing anything. Timing samples below describe individual runs.
 
 ## Owner, product and accounts
 
@@ -12,7 +12,7 @@ Owner is Raghav Vats. Product is **MatchMyRole**. The GitHub repository is **mat
 | Vercel | vatsraghav06@gmail.com, username raghavvxts, workspace raghavvxts-projects | Verified through CLI |
 | Vercel team | team_ICUMuL8xA7m7uo6t1sehgFV6 | Verified hosting team ID |
 | Vercel project | matchmyrole, prj_uuRT1lizgPVEzfWcNiYTjjPeyFhp, Hobby plan | Verified. Root directory frontend, Node 24.x |
-| Render | vatsraghav06@gmail.com, service resumex-backend | Email confirmed by owner on 14 December 2026. Actual dashboard settings need checking |
+| Render | vatsraghav06@gmail.com, service resumex-backend | Email confirmed by owner. Dashboard verified 14 December 2026; GitHub matchmyrole/main, backend root, On Commit auto-deployment |
 | Google AI Studio / Gemini | vatsraghav06@gmail.com | Email confirmed by owner. Owner confirmed the key's Google project showed Free tier when added to Vercel |
 | Cloudflare | vatsraghav06@gmail.com, account 1849498cffad585f3d4e9f9bedb68dd2 | Verified through cf auth whoami. Used for tooling/security review |
 | Academic team | PE-B37-38, batch 37–48, instructor Pawan Kumar | Owner-provided. Separate from hosting team ID |
@@ -72,6 +72,30 @@ Production follows GitHub main. Vercel root directory must be frontend with sibl
 Render configuration is render.yaml, rootDir backend, free plan, Ohio region, one Gunicorn worker/four threads. Configured Python is 3.10.12; CI uses 3.12. Build runs backend/build.sh to install hashed requirements, pinned Tectonic and cached template packages. Render dashboard was verified on 14 December 2026 against these build/start settings. Service ID is srv-d9f20s61a83c73dauhp0 and workspace ID is tea-d70nora4d50c73eo0lvg. Source is raghavvxts/matchmyrole, branch main, Auto-Deploy On Commit. The backend root filter means frontend/root-only commits do not trigger a backend deployment. A backend README push at commit 6793626 triggered Auto-Deploy and reached Deploy succeeded / Live in 1m 35s on 14 December 2026. No repository reconnection was needed.
 
 Verify the exact commit's Vercel deployment and public-domain assignment, then test the live UI. A successful push or preview does not verify production. Avoid repeated redeployments during tests of old open tabs. A temporary preview automation bypass created during validation was revoked. The historical vercel-scan-functions branch may still exist.
+
+## Latest verified deployments and UI fix
+
+On 14 December 2026 the Render dashboard confirmed the existing GitHub connection had followed the repository rename to raghavvxts/matchmyrole. No reconnection was required.
+
+| Setting or evidence | Verified value |
+| --- | --- |
+| Repository | https://github.com/raghavvxts/matchmyrole |
+| Branch / root directory | main / backend |
+| Auto-Deploy | On Commit |
+| Trigger verification commit | 6793626a3da0803b3bfa1c8bf03ee554f136e7a5, changing backend/README.md |
+| Deployment | dep-dcfsl4p5efls73f6kucg |
+| Dashboard result | Deploy succeeded / Live, trigger Auto-Deploy, duration 1m 35s |
+| Dashboard time | 14 December 2026 at 4:23:07 PM, Asia/Kolkata |
+| Public health endpoint | https://resumex-backend-fm1z.onrender.com/health |
+| Health verification | HTTP success, status ok, revision 6793626a3da0803b3bfa1c8bf03ee554f136e7a5 |
+
+Deployment details are at https://dashboard.render.com/web/srv-d9f20s61a83c73dauhp0/deploys/dep-dcfsl4p5efls73f6kucg. A root-documentation or frontend-only push is excluded by Render's backend root filter. Compare the changed paths before treating an older backend revision as a deployment fault.
+
+UI commit fe995a7 changed the shared native form-dropdown rule in frontend/src/index.css. PDF template and other select.glass-input controls now use native appearance removal, a 48px minimum height, fully rounded corners, consistent horizontal padding, a CSS chevron, text ellipsis and a disabled cursor. The theme's existing text/surface colors apply. The transparent Appearance picker uses its separate style.
+
+This fixes the compact rectangular PDF template field visible beside the Application versions pill. Option selection still uses the native select element. The operating system controls the opened options menu's appearance.
+
+The fix was pushed to main and Vercel reported a successful production deployment. Twelve dropdown checks passed against the public site across Chromium/WebKit, light/dark, 402×874 phone portrait, 874×402 phone landscape and 1440×900 desktop. Checks covered geometry, viewport fit, choosing Deedy/Simple and keyboard focus. Phone/desktop WebKit screenshots were visually inspected. All 16 existing Playwright tests, type checking, lint and the production build also passed. Physical-device Safari behavior remains outside this verification.
 
 ## Fresh-clone startup
 
@@ -240,6 +264,11 @@ Values are individual samples, measured from Run Analysis for unlock times.
 - d46f40b restored ATS labels with calculation explanations.
 - daafd4a loaded Builder with the app and added page recovery.
 - 7132ad0 migrated chat, improved retry/scroll/prompts and removed unused artifacts.
+- ee02558 added this handoff and AGENTS.md.
+- 3ebcf4b linked the reusable design-logic repository.
+- 7fc25c7 updated the local remote/handoff for the GitHub rename to matchmyrole and verified Vercel deployment.
+- 6793626 documented Render settings and successfully verified automatic backend deployment from a GitHub push.
+- fe995a7 unified native dropdowns with the pill controls and passed deployed responsive checks.
 
 Removed files were frontend/audit.cjs, frontend/playwright-fixture.ts, frontend/bun.lock and frontend/public/og-image.svg. Supported JS lock is package-lock.json. Research, academic evidence, prompt versions and upstream template/font licenses retain project value.
 
