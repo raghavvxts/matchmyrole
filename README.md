@@ -1,5 +1,7 @@
 # MatchMyRole
 
+Start here with a new agent: [Project handoff and crucial information](CRUCIAL_INFO.md).
+
 Live website: [match-my-role.vercel.app](https://match-my-role.vercel.app).
 
 The previous Resumaxer address redirects to the new site. Browser-saved drafts can be exported from the [old-address recovery page](https://resumaxer.vercel.app/legacy-backup.html), then imported under Application versions.
