@@ -117,6 +117,14 @@ For local inference, run Ollama with qwen3.5:4b and AI_PROVIDER=ollama. No custo
 - Simple PDF uses ReportLab with wrapping/pagination; authentic Jake and Deedy layouts use Tectonic with retained template/font licenses. Browser PDF fallback opens a print flow for Save as PDF. Mobile export controls are present.
 - System/light/dark appearance, reduced-motion behavior, keyboard controls, status/error messages and responsive navigation.
 
+## Reusable design prompt repository
+
+The owner's reusable design kit is [raghavvxts/design-logic](https://github.com/raghavvxts/design-logic), a public repository created on 14 December 2026. Its initial commit is b53ed93.
+
+Use [MASTER_PROMPT.md](https://github.com/raghavvxts/design-logic/blob/main/MASTER_PROMPT.md) for the design brief, [INSTALLATION.md](https://github.com/raghavvxts/design-logic/blob/main/INSTALLATION.md) for official skill/MCP installation sources, and [ui-building/SKILL.md](https://github.com/raghavvxts/design-logic/blob/main/ui-building/SKILL.md) for the portable coordinator. It supports Codex, Claude Code, Cursor and Antigravity.
+
+Original local checkout is /Users/raghav/Downloads/design-logic-kit. On a new machine clone https://github.com/raghavvxts/design-logic.git and follow its README. Skills and MCP authentication require setup in the new IDE session.
+
 ## Approved design and working preferences
 
 The approved Application Desk follows an Apple-inspired design with system typography, OLED black dark mode, white light mode, blue actions, a segmented Desk/Resume builder switch and overlapping resume/role preview cards. Use existing theme tokens. The owner rejected the earlier green theme and generic AI-style decoration.
